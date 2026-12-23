@@ -1,0 +1,27 @@
+edf_time_s,t_from_sync_s,event,trial,condition,details,clock_time
+3.136,-7.0,RUN START,,math Collatz,clock 1985-01-01 11:01:37.643,01:37.6
+3.136,-7.0,instructions,,,planned 7.00 s,01:37.6
+10.136,0.0,SYNC beep (subject blinks 3x),,,planned 4.00 s,01:44.6
+14.136,4.0,close-eyes prompt,,,planned 5.00 s,01:48.6
+19.136,9.0,settle start,,"rest, eyes closed",planned 30.00 s,01:53.6
+49.136,39.0,rest start,1.0,"rest, eyes closed",planned 21.90 s,02:23.6
+71.033,60.897,alert tone,1.0,,planned 4.00 s; start number 313,02:45.5
+75.033,64.897,"GO beep, stimulus start",1.0,math Collatz,planned 15.00 s; start number 313,02:49.5
+90.033,79.897,stimulus end,1.0,math Collatz,lasted 15.00 s,03:04.5
+90.033,79.897,"STOP beep, answer window",1.0,,planned 4.00 s,03:04.5
+93.316,83.18,answer entered,1.0,math Collatz,"said 940; started 313; 1 steps, on the correct sequence",03:07.8
+94.033,83.897,rest start,2.0,"rest, eyes closed",planned 21.22 s,03:08.5
+115.258,105.122,alert tone,2.0,,planned 4.00 s; start number 171,03:29.8
+119.258,109.122,"GO beep, stimulus start",2.0,math Collatz,planned 15.00 s; start number 171,03:33.8
+134.258,124.122,stimulus end,2.0,math Collatz,lasted 15.00 s,03:48.8
+134.258,124.122,"STOP beep, answer window",2.0,,planned 4.00 s,03:48.8
+138.258,128.122,rest start,3.0,"rest, eyes closed",planned 21.19 s,03:52.8
+138.958,128.822,answer entered,2.0,math Collatz,"said 514; started 171; 1 steps, on the correct sequence",03:53.5
+159.452,149.316,alert tone,3.0,,planned 4.00 s; start number 243,04:14.0
+163.452,153.316,"GO beep, stimulus start",3.0,math Collatz,planned 15.00 s; start number 243,04:18.0
+178.452,168.316,stimulus end,3.0,math Collatz,lasted 15.00 s,04:33.0
+178.452,168.316,"STOP beep, answer window",3.0,,planned 4.00 s,04:33.0
+182.452,172.316,final rest start,,"rest, eyes closed",planned 20.00 s,04:37.0
+183.64,173.504,answer entered,3.0,math Collatz,said 722; started 243; not on the sequence,04:38.1
+202.452,192.316,end,,,planned 4.00 s,04:57.0
+206.452,196.316,RUN END,,math Collatz,completed; clock 1985-01-01 11:05:00.959; total 203.3 s,05:01.0

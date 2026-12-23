@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EEG Explorer</title>
+<!-- One offline page. Sources and build script: 09_web_app/source. -->
+<style>
+/*STYLE*/
+</style>
+</head>
+<body>
+<header>
+  <h1>EEG Explorer</h1>
+  <p>Three recordings of subject S01, processed in this page from the original samples. Works without internet.</p>
+  <nav role="tablist" aria-label="Experiments">
+    <button type="button" role="tab" id="tab-exp1" aria-controls="exp1">Eyes open / closed</button>
+    <button type="button" role="tab" id="tab-exp2" aria-controls="exp2">Oddball P300</button>
+    <button type="button" role="tab" id="tab-exp3" aria-controls="exp3">Collatz arithmetic</button>
+    <button type="button" role="tab" id="tab-file" aria-controls="file">Open a file</button>
+    <button type="button" role="tab" id="tab-check" aria-controls="check">Check against Python</button>
+  </nav>
+</header>
+<main>
+  <section role="tabpanel" id="exp1" aria-labelledby="tab-exp1" hidden></section>
+  <section role="tabpanel" id="exp2" aria-labelledby="tab-exp2" hidden></section>
+  <section role="tabpanel" id="exp3" aria-labelledby="tab-exp3" hidden></section>
+  <section role="tabpanel" id="file" aria-labelledby="tab-file" hidden></section>
+  <section role="tabpanel" id="check" aria-labelledby="tab-check" hidden></section>
+</main>
+<div id="tip" role="status" hidden></div>
+<script id="data">/*DATA*/</script>
+<script>
+/*DSP*/
+</script>
+<script>
+/*ANALYSIS*/
+</script>
+<script>
+/*FILES*/
+</script>
+<script>
+/*APP*/
+</script>
+</body>
+</html>

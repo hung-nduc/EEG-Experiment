@@ -1,0 +1,21 @@
+.venv/
+__pycache__/
+*.py[cod]
+.ruff_cache/
+.env
+
+# made by the analysis scripts
+04_source_code/analysis/figures/
+04_source_code/analysis/*.json
+04_source_code/analysis/*.csv
+
+# never in this repository: other recordings, reports, photos and papers
+*.edf
+!02_raw_data/exp1_eyes_open_closed/experiment_1.edf
+!02_raw_data/exp2_auditory_oddball/part1.edf
+!02_raw_data/exp3_collatz_arithmetic/exp3_collatz_arithmetic.edf
+*.docx
+*.pptx
+*.pdf
+*.jpg
+*.jpeg

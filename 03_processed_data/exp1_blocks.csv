@@ -1,0 +1,5 @@
+start_s,end_s,condition,analysed_from_s,analysed_to_s
+0.0,31.42,eyes_open,1.0,31.4
+31.42,62.13,eyes_closed,32.4,62.1
+112.12,138.33,eyes_open,113.1,138.3
+138.33,168.56,eyes_closed,139.3,168.5

@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P300 Auditory Oddball</title>
+<style>
+  :root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f24;--mut:#6b7280;--ac:#2563eb;--bd:#d9dde3;--tg:#fde8e8}
+  @media (prefers-color-scheme:dark){:root{--bg:#14171b;--card:#1d2127;--tx:#e8eaed;--mut:#9aa3ad;--ac:#60a5fa;--bd:#333a43;--tg:#4a2327}}
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--tx);padding:16px}
+  .wrap{max-width:900px;margin:0 auto;display:grid;gap:14px}
+  .card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px}
+  h1{font-size:20px;margin:0 0 4px}
+  .mut{color:var(--mut);font-size:13px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  label{display:block;font-size:12px;color:var(--mut)}
+  input[type=number]{width:100%;padding:6px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx)}
+  button{padding:9px 16px;border:0;border-radius:8px;background:var(--ac);color:#fff;font-size:14px;cursor:pointer}
+  button.sec{background:transparent;color:var(--tx);border:1px solid var(--bd)}
+  button:disabled{opacity:.4;cursor:default}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+  #stage{position:relative;height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#000;color:#fff;border-radius:10px}
+  #fix{font-size:64px;line-height:1}
+  #stage:fullscreen{height:100vh;border-radius:0}
+  body.run .hide-run{display:none!important}
+  body.run .wrap{grid-template-rows:auto 1fr;height:calc(100vh - 32px)}
+  body.run #stage:not(:fullscreen){height:auto;min-height:0}
+  body.run #stage:not(:fullscreen) #fix{font-size:20vh}
+  #stage:fullscreen #fix{font-size:25vh}
+  #status{font-size:14px;margin-top:6px;color:#bbb}
+  #flash{position:absolute;left:0;bottom:0;width:48px;height:48px;background:#fff;visibility:hidden}
+  .tblwrap{max-height:280px;overflow:auto;border:1px solid var(--bd);border-radius:8px}
+  table{border-collapse:collapse;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums}
+  th,td{padding:4px 8px;text-align:right;border-bottom:1px solid var(--bd)}
+  th{position:sticky;top:0;background:var(--card)}
+  td:nth-child(2),th:nth-child(2){text-align:left}
+  tr.target{background:var(--tg)}
+  tr.now{outline:2px solid var(--ac);outline-offset:-2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card hide-run">
+    <h1>P300 – Auditory Oddball</h1>
+    <div class="mut">Standard (thường gặp) vs Target (hiếm). Timeline từng tiếng beep được tính trước, hiển thị và xuất ra CSV/JSON để xử lý sau.</div>
+  </div>
+
+  <div class="card">
+    <div class="grid hide-run">
+      <div><label>Số trial</label><input type="number" id="n" value="200" min="10"></div>
+      <div><label>Tỉ lệ target (%)</label><input type="number" id="p" value="20" min="1" max="50"></div>
+      <div><label>SOA min (ms)</label><input type="number" id="soaMin" value="1000"></div>
+      <div><label>SOA max (ms)</label><input type="number" id="soaMax" value="1300"></div>
+      <div><label>Độ dài beep (ms)</label><input type="number" id="dur" value="100"></div>
+      <div><label>Tần số standard (Hz)</label><input type="number" id="fs" value="1000"></div>
+      <div><label>Tần số target (Hz)</label><input type="number" id="ft" value="2000"></div>
+      <div><label>Âm lượng (%)</label><input type="number" id="vol" value="30" min="1" max="100"></div>
+      <div><label>Standard đầu tiên (warm-up)</label><input type="number" id="warm" value="5" min="0"></div>
+      <div><label>Seed (tái lập chuỗi)</label><input type="number" id="seed" value="12345"></div>
+    </div>
+    <div class="row hide-run">
+      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="resp" checked> Bấm Space khi nghe target</label>
+      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="flash"> Ô trắng góc dưới trái khi beep (cho photodiode)</label>
+      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="fsc"> Tự vào toàn màn hình khi bắt đầu (cho người tham gia)</label>
+      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="hid" checked> Ẩn timeline và phóng to màn hình khi đang chạy</label>
+    </div>
+    <div class="row">
+      <button id="start">Bắt đầu</button>
+      <button id="stop" class="sec" disabled>Dừng</button>
+      <button id="mon" class="sec">Mở màn hình người đo</button>
+      <button id="dlcsv" class="sec" disabled>Tải CSV</button>
+      <button id="dljson" class="sec" disabled>Tải JSON</button>
+    </div>
+  </div>
+
+  <div id="stage"><div id="flash"></div><div id="fix">+</div><div id="status">Sẵn sàng</div></div>
+  <div class="card hide-run" id="summary" style="display:none"></div>
+
+  <div class="card hide-run">
+    <b>Timeline</b> <span class="mut" id="tlinfo">(chưa có)</span>
+    <div class="tblwrap" style="margin-top:8px">
+      <table><thead><tr><th>#</th><th>Loại</th><th>Onset (s)</th><th>SOA (ms)</th><th>Giờ UTC</th><th>RT (ms)</th></tr></thead><tbody id="tb"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let ctx, cfg, plan = [], keys = [], t0 = 0, perfBase = 0, epochBase = 0, timer = null,
+    nextIdx = 0, running = false, meta = {};
+
+// ---------- RNG có seed ----------
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+function readCfg(){
+  return {n:+$('n').value,p:+$('p').value/100,soaMin:+$('soaMin').value,soaMax:+$('soaMax').value,
+    dur:+$('dur').value,fs:+$('fs').value,ft:+$('ft').value,vol:+$('vol').value/100,
+    warm:+$('warm').value,seed:+$('seed').value,lead:3,flash:$('flash').checked,resp:$('resp').checked};
+}
+
+// ---------- Tạo chuỗi kích thích + timeline (ms, tương đối so với t0) ----------
+function buildPlan(c){
+  const r = rng(c.seed), out = []; let onset = 0, prevT = false;
+  for(let i=0;i<c.n;i++){
+    const isT = i>=c.warm && !prevT && r()<c.p;   // không có 2 target liên tiếp
+    prevT = isT;
+    const soa = c.soaMin + r()*(c.soaMax-c.soaMin);
+    out.push({trial:i+1,type:isT?'target':'standard',freq:isT?c.ft:c.fs,onset_ms:onset,soa_ms:soa,
+              played:false,resp_perf:null,rt:null});
+    onset += soa;
+  }
+  return out;
+}
+
+function tone(freq,at,dur,vol){
+  const o=ctx.createOscillator(), g=ctx.createGain(), ramp=0.005;
+  o.type='sine'; o.frequency.value=freq;
+  g.gain.setValueAtTime(0,at);
+  g.gain.linearRampToValueAtTime(vol,at+ramp);
+  g.gain.setValueAtTime(vol,at+dur-ramp);
+  g.gain.linearRampToValueAtTime(0,at+dur);
+  o.connect(g).connect(ctx.destination); o.start(at); o.stop(at+dur+0.02);
+}
+
+// Ánh xạ audio-clock -> performance.now() -> epoch (ước lượng thời điểm thực sự phát ra loa)
+function makeMapping(){
+  const ts = ctx.getOutputTimestamp ? ctx.getOutputTimestamp() : {};
+  if(ts && ts.performanceTime>0 && ts.contextTime>0) return {c:ts.contextTime,p:ts.performanceTime};
+  const lat = (ctx.outputLatency||ctx.baseLatency||0)*1000;
+  return {c:ctx.currentTime,p:performance.now()+lat};
+}
+
+async function start(){
+  cfg = readCfg();
+  if(cfg.soaMax<cfg.soaMin){alert('SOA max phải ≥ SOA min');return}
+  if($('fsc').checked && $('stage').requestFullscreen) $('stage').requestFullscreen().catch(()=>{});
+  if($('hid').checked) document.body.classList.add('run');
+  ctx = new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
+  await ctx.resume();
+  plan = buildPlan(cfg); keys = []; nextIdx = 0;
+  t0 = ctx.currentTime + cfg.lead;
+  const m = makeMapping();
+  const perfOf = a => m.p + (a-m.c)*1000;
+  perfBase = perfOf(t0);
+  epochBase = performance.timeOrigin + perfBase;
+  const dur = cfg.dur/1000;
+  plan.forEach(it=>{
+    it.audio_t = t0 + it.onset_ms/1000;
+    it.perf_ms = perfOf(it.audio_t);
+    it.epoch_ms = performance.timeOrigin + it.perf_ms;
+    tone(it.freq, it.audio_t, dur, cfg.vol);
+  });
+  meta = {
+    created_utc:new Date().toISOString(), settings:cfg, sampleRate:ctx.sampleRate,
+    baseLatency_s:ctx.baseLatency, outputLatency_s:ctx.outputLatency ?? null,
+    t0_epoch_ms:epochBase, t0_utc:new Date(epochBase).toISOString(),
+    userAgent:navigator.userAgent,
+    note:'onset = thời điểm bắt đầu ramp của beep (ước lượng, đã bù output latency nếu trình duyệt hỗ trợ). Nên đối chiếu bằng trigger phần cứng/photodiode.'
+  };
+  renderTable(); running = true;
+  $('start').disabled = true; $('stop').disabled = false;
+  $('dlcsv').disabled = $('dljson').disabled = true; $('summary').style.display='none';
+  timer = setInterval(tick,5);
+}
+
+function tick(){
+  const now = performance.now();
+  if(now < perfBase){
+    $('status').textContent = 'Bắt đầu sau ' + Math.ceil((perfBase-now)/1000) + ' s…'; return;
+  }
+  while(nextIdx<plan.length && now>=plan[nextIdx].perf_ms){
+    const it = plan[nextIdx]; it.played = true; it.checked_perf_ms = now;
+    if(cfg.flash){const f=$('flash'); f.style.visibility='visible'; setTimeout(()=>f.style.visibility='hidden',cfg.dur)}
+    markRow(nextIdx); nextIdx++;
+  }
+  $('status').textContent = `Trial ${Math.min(nextIdx,plan.length)} / ${plan.length}` + (cfg.resp?' – bấm Space khi nghe target':' – đếm thầm số target');
+  if(nextIdx>=plan.length && now>plan[plan.length-1].perf_ms+1500) finish();
+}
+
+function stop(){ finish(true) }
+
+function finish(aborted){
+  if(!running) return; running=false; clearInterval(timer);
+  try{ctx.close()}catch(e){}
+  $('start').disabled=false; $('stop').disabled=true; $('dlcsv').disabled=$('dljson').disabled=false;
+  if(document.fullscreenElement) document.exitFullscreen();
+  document.body.classList.remove('run');
+  $('status').textContent = aborted?'Đã dừng':'Hoàn tất';
+  // phân loại phản hồi
+  plan.forEach(it=>{ it.valid = it.rt!=null && it.rt>=100 && it.rt<=1000 });
+  const played = plan.filter(i=>i.played), T = played.filter(i=>i.type==='target'), S = played.filter(i=>i.type==='standard');
+  const hits = T.filter(i=>i.valid), fa = S.filter(i=>i.valid);
+  const rts = hits.map(i=>i.rt), mean = rts.length? rts.reduce((a,b)=>a+b,0)/rts.length : NaN;
+  meta.summary = {played:played.length,targets:T.length,standards:S.length,hits:hits.length,false_alarms:fa.length,mean_rt_ms:mean,aborted:!!aborted};
+  const s=$('summary'); s.style.display='block';
+  s.innerHTML = `<b>Tóm tắt:</b> ${played.length} beep (${T.length} target, ${S.length} standard)` +
+    (cfg.resp?` · hit ${hits.length}/${T.length} · false alarm ${fa.length} · RT trung bình ${isNaN(mean)?'–':mean.toFixed(0)+' ms'}`:'') +
+    ` · tỉ lệ target thực tế ${(100*T.length/Math.max(1,played.length)).toFixed(1)}%`;
+  renderTable();
+}
+
+// ---------- Phản hồi bàn phím ----------
+const onKey = e=>{
+  if(e.code!=='Space'||!running||e.repeat) return;
+  e.preventDefault();
+  const tp = performance.now(); let idx=-1;
+  for(let i=plan.length-1;i>=0;i--) if(plan[i].perf_ms<=tp){idx=i;break}
+  const rt = idx>=0 ? tp-plan[idx].perf_ms : null;
+  keys.push({perf_ms:tp,epoch_ms:performance.timeOrigin+tp,onset_s:(tp-perfBase)/1000,after_trial:idx>=0?plan[idx].trial:null,rt_ms:rt});
+  if(idx>=0 && rt<=1000 && plan[idx].resp_perf==null){plan[idx].resp_perf=tp; plan[idx].rt=rt}
+};
+addEventListener('keydown',onKey);
+
+// ---------- Bảng timeline ----------
+function hhmmss(epoch){return new Date(epoch).toISOString().slice(11,23)}
+function renderTable(){
+  $('tlinfo').textContent = `(${plan.length} beep · t0 = ${new Date(epochBase).toISOString()})`;
+  $('tb').innerHTML = plan.map((it,i)=>`<tr id="r${i}" class="${it.type}"><td>${it.trial}</td><td>${it.type}</td><td>${(it.onset_ms/1000).toFixed(3)}</td><td>${it.soa_ms.toFixed(0)}</td><td>${hhmmss(it.epoch_ms)}</td><td>${it.rt==null?'':it.rt.toFixed(0)}</td></tr>`).join('');
+}
+function markRow(i){
+  document.querySelectorAll('tr.now').forEach(r=>r.classList.remove('now'));
+  const r=$('r'+i); if(r){r.classList.add('now'); r.scrollIntoView({block:'center'})}
+}
+
+// ---------- Màn hình người đo (cửa sổ phụ, kéo sang màn hình thứ hai) ----------
+let monWin = null, monTimer = null;
+const MON_CSS = `
+ body{margin:0;background:#0b0e12;color:#e8eaed;font-family:system-ui,sans-serif;display:flex;flex-direction:column;height:100vh;padding:2vh 3vw;box-sizing:border-box;gap:2vh}
+ #card{flex:1;min-height:0;overflow:hidden;border:.6vh solid #333a43;border-radius:2vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+ #card.tg{border-color:#ef4444;background:#2a1215}
+ #card.beep{background:#12301f}
+ #ph{font-size:5.5vh;color:#9aa3ad;letter-spacing:.1em;text-transform:uppercase}
+ #cdl{font-size:4vh;color:#9aa3ad;margin-top:1vh}
+ #cd{font-size:min(30vw,38vh);font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+ #nx{font-size:8.5vh;font-weight:600}
+ #card.tg #nx{color:#f87171}
+ .bw{width:80%;height:2vh;background:#222831;border-radius:1vh;overflow:hidden;margin:2vh 0}
+ .bw>div{height:100%;background:#60a5fa;width:0}
+ #up{display:flex;gap:1.2vw;justify-content:center;flex-wrap:wrap;font-size:3.6vh;font-variant-numeric:tabular-nums;min-height:5vh}
+ .ch{padding:.6vh 1.2vw;border-radius:1vh;background:#1d2127;border:1px solid #333a43}
+ .ch.t{background:#4a1d1d;border-color:#ef4444;color:#fecaca;font-weight:700}
+ #st{font-size:3.6vh;color:#9aa3ad;text-align:center;font-variant-numeric:tabular-nums}
+ #hint{font-size:2.4vh;color:#5b6570;text-align:center}
+`;
+const MON_HTML = '<div id="card"><div id="ph">Chưa bắt đầu</div><div id="cdl">Beep kế tiếp sau</div><div id="cd">--</div><div class="bw"><div id="bar"></div></div><div id="nx">Bấm Bắt đầu ở cửa sổ chính</div></div><div id="up"></div><div class="bw" style="margin:0 auto"><div id="pbar" style="background:#22c55e"></div></div><div id="st"></div><div id="hint">Nhấp đúp để bật/tắt toàn màn hình</div>';
+
+function openMonitor(){
+  if(monWin && !monWin.closed){ try{monWin.clearInterval(monTimer)}catch(e){} }
+  monWin = window.open('', 'p300monitor', 'popup=yes,left=0,top=0,width=' + screen.availWidth + ',height=' + screen.availHeight);
+  if(!monWin){ alert('Trình duyệt đã chặn cửa sổ bật lên. Hãy cho phép pop-up cho trang này rồi bấm lại.'); return }
+  const d = monWin.document;
+  d.open();
+  d.write('<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>Màn hình người đo – P300</title><style>' + MON_CSS + '</style></head><body>' + MON_HTML + '</body></html>');
+  d.close();
+  d.addEventListener('dblclick', ()=>{ if(d.fullscreenElement) d.exitFullscreen(); else d.documentElement.requestFullscreen().catch(()=>{}); });
+  monWin.addEventListener('keydown', onKey);   // Space bấm khi đang focus cửa sổ này vẫn được ghi
+  monTimer = monWin.setInterval(updateMonitor, 33);
+}
+
+function updateMonitor(){
+  if(!monWin || monWin.closed || !plan.length) return;
+  const d = monWin.document, g = id => d.getElementById(id), now = performance.now();
+  const txt = (id,t)=>{ const e=g(id); if(e && e.textContent!==t) e.textContent=t };
+  const N = plan.length;
+  let idx = 0;
+  if(running){ while(idx<N && plan[idx].perf_ms<=now) idx++ } else idx = plan.filter(i=>i.played).length;
+  const next = plan[idx], prev = idx>0 ? plan[idx-1] : null, card = g('card');
+  txt('ph', !running ? 'Kết thúc' : now<perfBase ? 'Đếm lùi' : idx>=N ? 'Kết thúc – chờ phản hồi cuối' : (cfg.warm>0 && idx<=cfg.warm) ? 'Warm-up' : 'Oddball');
+  if(running && next){
+    const isT = next.type==='target', t1 = prev ? prev.perf_ms : perfBase - cfg.lead*1000;
+    txt('cd', (Math.max(0,next.perf_ms-now)/1000).toFixed(2) + ' s');
+    txt('nx', (isT?'TARGET':'standard') + ' · #' + next.trial + ' · ' + next.freq + ' Hz');
+    g('bar').style.width = Math.min(100,Math.max(0,(now-t1)/(next.perf_ms-t1)*100)) + '%';
+    card.classList.toggle('tg', isT);
+  } else {
+    txt('cd','--'); txt('nx', running ? 'Chờ phản hồi cuối' : 'Hết thí nghiệm');
+    g('bar').style.width = '0%'; card.classList.remove('tg');
+  }
+  card.classList.toggle('beep', running && !!prev && now-prev.perf_ms<200);
+  g('up').innerHTML = running ? plan.slice(idx,idx+6).map(it =>
+    '<span class="ch' + (it.type==='target'?' t':'') + '">#' + it.trial + ' ' + (it.type==='target'?'TARGET':'S') + ' · +' + ((it.perf_ms-now)/1000).toFixed(1) + 's</span>').join('') : '';
+  const tot = plan[N-1].onset_ms/1000, el = Math.min(tot, Math.max(0,(now-perfBase)/1000));
+  const mmss = s => Math.floor(s/60) + ':' + String(Math.floor(s%60)).padStart(2,'0');
+  g('pbar').style.width = (el/tot*100) + '%';
+  const tPlayed = plan.slice(0,idx).filter(i=>i.type==='target').length, tTotal = plan.filter(i=>i.type==='target').length;
+  const last = keys.length ? keys[keys.length-1] : null;
+  txt('st', 'Trial ' + idx + ' / ' + N + ' · ' + mmss(el) + ' / ' + mmss(tot) + ' · target ' + tPlayed + ' / ' + tTotal +
+    ' · phím Space: ' + keys.length + (last && last.rt_ms!=null ? ' · RT gần nhất ' + last.rt_ms.toFixed(0) + ' ms' : ''));
+}
+
+// ---------- Xuất dữ liệu ----------
+function eventRows(){
+  const rows=[{onset_s:0,duration_s:0,event_type:'start',trial:'',freq_hz:'',soa_ms:'',epoch_ms:epochBase,utc:new Date(epochBase).toISOString(),rt_ms:'',response:''}];
+  plan.forEach(it=>rows.push({onset_s:it.onset_ms/1000,duration_s:cfg.dur/1000,event_type:it.type,trial:it.trial,freq_hz:it.freq,
+    soa_ms:it.soa_ms,epoch_ms:it.epoch_ms,utc:new Date(it.epoch_ms).toISOString(),rt_ms:it.rt??'',
+    response:!it.played?'not_played':(it.type==='target'?(it.valid?'hit':'miss'):(it.valid?'false_alarm':'correct_rejection'))}));
+  keys.forEach(k=>rows.push({onset_s:k.onset_s,duration_s:0,event_type:'keypress',trial:k.after_trial??'',freq_hz:'',soa_ms:'',
+    epoch_ms:k.epoch_ms,utc:new Date(k.epoch_ms).toISOString(),rt_ms:k.rt_ms??'',response:''}));
+  return rows.sort((a,b)=>a.onset_s-b.onset_s);
+}
+function download(name,text,type){
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type})); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+const stamp = () => new Date().toISOString().replace(/[:.]/g,'-');
+$('dlcsv').onclick = ()=>{
+  const rows=eventRows(), cols=Object.keys(rows[0]);
+  download(`p300_events_${stamp()}.csv`, cols.join(',')+'\n'+rows.map(r=>cols.map(c=>r[c]).join(',')).join('\n'),'text/csv');
+};
+$('dljson').onclick = ()=> download(`p300_log_${stamp()}.json`, JSON.stringify({meta,events:eventRows()},null,2),'application/json');
+$('start').onclick = start; $('stop').onclick = stop; $('mon').onclick = openMonitor;
+</script>
+</body>
+</html>

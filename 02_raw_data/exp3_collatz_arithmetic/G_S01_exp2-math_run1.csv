@@ -1,0 +1,46 @@
+# run_start_clock: 1985-01-01 11:01:37.643,,,,,
+# run_end_clock: 1985-01-01 11:05:00.959,,,,,
+# sync_beep_clock: 1985-01-01 11:01:44.643,,,,,
+# run_duration_s: 203.316,,,,,
+# computer_time_zone: Asia/Saigon,,,,,
+# group: ,,,,,
+# subject: S01,,,,,
+# run: 1,,,,,
+# mode: exp2-math,,,,,
+# flicker_hz: ,,,,,
+# refresh_hz: 60,,,,,
+# contrast: ,,,,,
+# task: collatz,,,,,
+# practice: false,,,,,
+# stim_s: 15,,,,,
+# rest_s: 20,,,,,
+# jitter_s: 2,,,,,
+# rehearsal: false,,,,,
+# t_from_sync_s is time relative to the SYNC beep; segments are drift-free (each starts where the previous one planned to end).,,,,,
+t_from_sync_s,event,trial,condition,details,clock_time
+-7,RUN START,,math Collatz,clock 1985-01-01 11:01:37.643,01:37.6
+-7,instructions,,,planned 7.00 s,01:37.6
+0,SYNC beep (subject blinks 3x),,,planned 4.00 s,01:44.6
+4,close-eyes prompt,,,planned 5.00 s,01:48.6
+9,settle start,,"rest, eyes closed",planned 30.00 s,01:53.6
+39,rest start,1,"rest, eyes closed",planned 21.90 s,02:23.6
+60.897,alert tone,1,,planned 4.00 s; start number 313,02:45.5
+64.897,"GO beep, stimulus start",1,math Collatz,planned 15.00 s; start number 313,02:49.5
+79.897,stimulus end,1,math Collatz,lasted 15.00 s,03:04.5
+79.897,"STOP beep, answer window",1,,planned 4.00 s,03:04.5
+83.18,answer entered,1,math Collatz,"said 940; started 313; 1 steps, on the correct sequence",03:07.8
+83.897,rest start,2,"rest, eyes closed",planned 21.22 s,03:08.5
+105.122,alert tone,2,,planned 4.00 s; start number 171,03:29.8
+109.122,"GO beep, stimulus start",2,math Collatz,planned 15.00 s; start number 171,03:33.8
+124.122,stimulus end,2,math Collatz,lasted 15.00 s,03:48.8
+124.122,"STOP beep, answer window",2,,planned 4.00 s,03:48.8
+128.122,rest start,3,"rest, eyes closed",planned 21.19 s,03:52.8
+128.822,answer entered,2,math Collatz,"said 514; started 171; 1 steps, on the correct sequence",03:53.5
+149.316,alert tone,3,,planned 4.00 s; start number 243,04:14.0
+153.316,"GO beep, stimulus start",3,math Collatz,planned 15.00 s; start number 243,04:18.0
+168.316,stimulus end,3,math Collatz,lasted 15.00 s,04:33.0
+168.316,"STOP beep, answer window",3,,planned 4.00 s,04:33.0
+172.316,final rest start,,"rest, eyes closed",planned 20.00 s,04:37.0
+173.504,answer entered,3,math Collatz,said 722; started 243; not on the sequence,04:38.1
+192.316,end,,,planned 4.00 s,04:57.0
+196.316,RUN END,,math Collatz,completed; clock 1985-01-01 11:05:00.959; total 203.3 s,05:01.0

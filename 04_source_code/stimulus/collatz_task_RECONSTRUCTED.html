@@ -1,0 +1,581 @@
+<!doctype html>
+<!--
+  RECONSTRUCTION. The page actually used in experiment 3 was not kept.
+  This page was rebuilt afterwards from its event log
+  (02_raw_data/exp3_collatz_arithmetic/G_S01_exp2-math_run1.csv):
+  same protocol, timings, scoring text and CSV format. The start numbers 313, 171 and 243 were fixed in
+  advance and used in every run (long chains: 130, 124, 96 steps; early values stay small).
+  As in the experiment, the start number is read out by a machine voice (speech synthesis),
+  since the subject's eyes are closed. Assumption not recorded in the log: the beep frequencies.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Collatz mental arithmetic (EEG experiment 3, reconstructed)</title>
+    <style>
+      :root {
+        --bg: #f6f7f9;
+        --card: #fff;
+        --tx: #1b1f24;
+        --mut: #6b7280;
+        --ac: #2563eb;
+        --bd: #d9dde3;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #14171b;
+          --card: #1d2127;
+          --tx: #e8eaed;
+          --mut: #9aa3ad;
+          --ac: #60a5fa;
+          --bd: #333a43;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font:
+          15px/1.5 system-ui,
+          sans-serif;
+        background: var(--bg);
+        color: var(--tx);
+        padding: 16px;
+      }
+      .wrap {
+        max-width: 900px;
+        margin: 0 auto;
+        display: grid;
+        gap: 14px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--bd);
+        border-radius: 10px;
+        padding: 14px;
+      }
+      h1 {
+        font-size: 20px;
+        margin: 0 0 4px;
+      }
+      .mut {
+        color: var(--mut);
+        font-size: 13px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 10px;
+      }
+      label {
+        display: block;
+        font-size: 12px;
+        color: var(--mut);
+      }
+      input {
+        width: 100%;
+        padding: 6px;
+        border: 1px solid var(--bd);
+        border-radius: 6px;
+        background: var(--bg);
+        color: var(--tx);
+      }
+      input[type="checkbox"] {
+        width: auto;
+      }
+      button {
+        padding: 9px 16px;
+        border: 0;
+        border-radius: 8px;
+        background: var(--ac);
+        color: #fff;
+        font-size: 14px;
+        cursor: pointer;
+      }
+      button.sec {
+        background: transparent;
+        color: var(--tx);
+        border: 1px solid var(--bd);
+      }
+      button:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+      .row {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+        margin-top: 10px;
+      }
+      #stage {
+        min-height: 220px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: #000;
+        color: #fff;
+        border-radius: 10px;
+        padding: 16px;
+        text-align: center;
+      }
+      #big {
+        font-size: 44px;
+        line-height: 1.2;
+      }
+      #small {
+        font-size: 15px;
+        color: #bbb;
+        margin-top: 8px;
+      }
+      #answerBox {
+        display: none;
+        margin-top: 12px;
+        gap: 8px;
+      }
+      #answerBox input {
+        width: 180px;
+        font-size: 22px;
+        text-align: center;
+      }
+      .tblwrap {
+        max-height: 300px;
+        overflow: auto;
+        border: 1px solid var(--bd);
+        border-radius: 8px;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 12.5px;
+        font-variant-numeric: tabular-nums;
+      }
+      th,
+      td {
+        padding: 4px 8px;
+        text-align: left;
+        border-bottom: 1px solid var(--bd);
+      }
+      th {
+        position: sticky;
+        top: 0;
+        background: var(--card);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="card">
+        <h1>Collatz mental arithmetic, eyes closed</h1>
+        <div class="mut">
+          EEG experiment 3. <b>Reconstructed</b> from the event log of the run; the
+          original page was not kept. The subject keeps the eyes closed, hears a start number,
+          applies the Collatz rule (n/2 if even, 3n+1 if odd) for the stimulus time, and says the
+          number reached after the STOP beep. The operator types it in.
+        </div>
+      </div>
+
+      <div class="card" id="settings">
+        <div class="grid">
+          <div><label>Group</label><input id="group" value="" /></div>
+          <div><label>Subject</label><input id="subject" value="S01" /></div>
+          <div><label>Run</label><input id="run" type="number" value="1" min="1" /></div>
+          <div><label>Trials</label><input id="n" type="number" value="3" min="1" /></div>
+          <div>
+            <label>Calculation time (s)</label
+            ><input id="stim" type="number" value="15" step="0.5" />
+          </div>
+          <div><label>Rest (s)</label><input id="rest" type="number" value="20" step="0.5" /></div>
+          <div>
+            <label>Rest jitter ± (s)</label><input id="jitter" type="number" value="2" step="0.5" />
+          </div>
+          <div>
+            <label>Settle, eyes closed (s)</label
+            ><input id="settle" type="number" value="30" step="1" />
+          </div>
+          <div>
+            <label>Start numbers (fixed in the experiment; blank = random 101–999)</label
+            ><input id="starts" value="313, 171, 243" />
+          </div>
+          <div><label>Speak start number</label><input id="speak" type="checkbox" checked /></div>
+          <div><label>Speech language</label><input id="lang" value="en-US" /></div>
+        </div>
+        <div class="row">
+          <button id="go">Start run</button>
+          <button class="sec" id="test">Test sound</button>
+          <span class="mut"
+            >Fixed parts: instructions 7 s, SYNC beep 4 s (subject blinks 3×), close-eyes prompt 5
+            s, alert 4 s, answer window 4 s, final rest 20 s, end 4 s.</span
+          >
+        </div>
+      </div>
+
+      <div id="stage">
+        <div id="big">Ready</div>
+        <div id="small">Press “Start run”.</div>
+        <div id="answerBox" class="row" style="justify-content: center">
+          <input id="ans" inputmode="numeric" placeholder="answer" />
+          <button id="ok">Enter</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="margin-top: 0; justify-content: space-between">
+          <b>Event log</b>
+          <span
+            ><button class="sec" id="stop" disabled>Abort</button>
+            <button id="csv" disabled>Download CSV</button></span
+          >
+        </div>
+        <div class="tblwrap" style="margin-top: 8px">
+          <table>
+            <thead>
+              <tr>
+                <th>t from SYNC (s)</th>
+                <th>event</th>
+                <th>trial</th>
+                <th>condition</th>
+                <th>details</th>
+                <th>clock</th>
+              </tr>
+            </thead>
+            <tbody id="tb"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+      let ctx = null,
+        rows = [],
+        plan = [],
+        meta = {},
+        timer = null,
+        syncPerf = 0,
+        syncClock = null,
+        runStart = null,
+        running = false;
+      let current = null; // {trial, start} during the answer window
+
+      // ---------- sound
+      function audio() {
+        if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+        return ctx;
+      }
+      function beep(freq, dur = 0.25, vol = 0.4, repeat = 1, gap = 0.12) {
+        const a = audio();
+        let t = a.currentTime + 0.01;
+        for (let i = 0; i < repeat; i++) {
+          const o = a.createOscillator(),
+            g = a.createGain();
+          o.type = "sine";
+          o.frequency.value = freq;
+          g.gain.setValueAtTime(0, t);
+          g.gain.linearRampToValueAtTime(vol, t + 0.01);
+          g.gain.setValueAtTime(vol, t + dur - 0.02);
+          g.gain.linearRampToValueAtTime(0, t + dur);
+          o.connect(g).connect(a.destination);
+          o.start(t);
+          o.stop(t + dur + 0.02);
+          t += dur + gap;
+        }
+      }
+      function say(text) {
+        if (!$("speak").checked || !("speechSynthesis" in window)) return;
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = $("lang").value || "en-US";
+        u.rate = 0.9;
+        speechSynthesis.cancel();
+        speechSynthesis.speak(u);
+      }
+      const SOUND = {
+        sync: () => beep(1000, 0.3),
+        alert: () => beep(600, 0.2, 0.35, 2),
+        go: () => beep(1200, 0.35),
+        stop: () => beep(400, 0.5),
+        end: () => beep(800, 0.2, 0.35, 3),
+      };
+
+      // ---------- Collatz scoring
+      function collatz(n, max = 500) {
+        const s = [n];
+        while (n !== 1 && s.length < max) {
+          n = n % 2 ? 3 * n + 1 : n / 2;
+          s.push(n);
+        }
+        return s;
+      }
+      function score(start, said) {
+        const k = collatz(start).indexOf(said);
+        return k > 0
+          ? `said ${said}; started ${start}; ${k} steps, on the correct sequence`
+          : k === 0
+            ? `said ${said}; started ${start}; 0 steps (start number repeated)`
+            : `said ${said}; started ${start}; not on the sequence`;
+      }
+
+      // ---------- time formatting
+      const pad = (x, n = 2) => String(x).padStart(n, "0");
+      function clockFull(d) {
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}.${pad(d.getMilliseconds(), 3)}`;
+      }
+      function clockShort(d) {
+        return `${pad(d.getMinutes())}:${pad(d.getSeconds())}.${Math.floor(d.getMilliseconds() / 100)}`;
+      }
+      function stamp(d) {
+        return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
+      }
+
+      // ---------- plan: every segment starts where the previous one was planned to end (no drift)
+      function buildPlan() {
+        const n = +$("n").value,
+          stim = +$("stim").value,
+          rest = +$("rest").value,
+          jit = +$("jitter").value,
+          settle = +$("settle").value;
+        const given = $("starts")
+          .value.split(/[,\s]+/)
+          .filter(Boolean)
+          .map(Number);
+        const starts = Array.from(
+          { length: n },
+          (_, i) => given[i] || 101 + Math.floor(Math.random() * 899),
+        );
+        const P = [];
+        let t = -7;
+        const add = (dur, ev) => {
+          P.push({ t, dur, ...ev });
+          t += dur;
+        };
+        add(7, {
+          event: "instructions",
+          show: [
+            "Instructions",
+            "Sit still and relaxed. At the beep, blink 3 times. Then close your eyes.",
+          ],
+        });
+        add(4, {
+          event: "SYNC beep (subject blinks 3x)",
+          sound: "sync",
+          sync: true,
+          show: ["BEEP", "Blink 3 times"],
+        });
+        add(5, {
+          event: "close-eyes prompt",
+          speak: "Close your eyes",
+          show: ["Close your eyes", ""],
+        });
+        add(settle, {
+          event: "settle start",
+          condition: "rest, eyes closed",
+          show: ["Rest", "Eyes closed, relax"],
+        });
+        for (let i = 0; i < n; i++) {
+          const r = Math.max(0, rest + (Math.random() * 2 - 1) * jit);
+          add(r, {
+            event: "rest start",
+            trial: i + 1,
+            condition: "rest, eyes closed",
+            show: ["Rest", "Eyes closed, relax"],
+          });
+          add(4, {
+            event: "alert tone",
+            trial: i + 1,
+            sound: "alert",
+            speak: String(starts[i]),
+            extra: `start number ${starts[i]}`,
+            show: ["Get ready", `Start number: ${starts[i]}`],
+          });
+          add(stim, {
+            event: "GO beep, stimulus start",
+            trial: i + 1,
+            condition: "math Collatz",
+            sound: "go",
+            extra: `start number ${starts[i]}`,
+            start: starts[i],
+            show: ["Calculate", "Apply the Collatz rule, eyes closed"],
+          });
+          P.push({
+            t,
+            dur: 0,
+            event: "stimulus end",
+            trial: i + 1,
+            condition: "math Collatz",
+            lasted: stim,
+          });
+          add(4, {
+            event: "STOP beep, answer window",
+            trial: i + 1,
+            sound: "stop",
+            answer: { trial: i + 1, start: starts[i] },
+            show: ["STOP", "Say the number you reached"],
+          });
+        }
+        add(20, {
+          event: "final rest start",
+          condition: "rest, eyes closed",
+          show: ["Rest", "Eyes closed, relax"],
+        });
+        add(4, {
+          event: "end",
+          sound: "end",
+          speak: "You can open your eyes",
+          show: ["End", "You can open your eyes"],
+        });
+        P.push({ t, dur: 0, event: "RUN END", condition: "math Collatz", runEnd: true });
+        return P;
+      }
+
+      // ---------- logging
+      function log(t, event, trial = "", condition = "", details = "") {
+        const d = new Date(syncClock.getTime() + t * 1000);
+        rows.push({ t: +t.toFixed(3), event, trial, condition, details, clock: clockShort(d) });
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td>${t.toFixed(3)}</td><td>${event}</td><td>${trial}</td><td>${condition}</td><td>${details}</td><td>${clockShort(d)}</td>`;
+        $("tb").appendChild(tr);
+        tr.scrollIntoView({ block: "nearest" });
+      }
+      function csvField(v) {
+        v = String(v ?? "");
+        return /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
+      }
+      function downloadCSV() {
+        const end = meta.runEnd || new Date();
+        const head = [
+          ["run_start_clock", clockFull(runStart)],
+          ["run_end_clock", clockFull(end)],
+          ["sync_beep_clock", clockFull(syncClock)],
+          ["run_duration_s", ((end - runStart) / 1000).toFixed(3)],
+          ["computer_time_zone", Intl.DateTimeFormat().resolvedOptions().timeZone],
+          ["group", $("group").value],
+          ["subject", $("subject").value],
+          ["run", $("run").value],
+          ["mode", "exp2-math"],
+          ["flicker_hz", ""],
+          ["refresh_hz", ""],
+          ["contrast", ""],
+          ["task", "collatz"],
+          ["practice", "false"],
+          ["stim_s", $("stim").value],
+          ["rest_s", $("rest").value],
+          ["jitter_s", $("jitter").value],
+          ["rehearsal", "false"],
+        ].map(([k, v]) => `# ${k}: ${v},,,,,`);
+        head.push(
+          "# t_from_sync_s is time relative to the SYNC beep; segments are drift-free (each starts where the previous one planned to end).,,,,,",
+        );
+        const body = [
+          "t_from_sync_s,event,trial,condition,details,clock_time",
+          ...rows.map((r) =>
+            [r.t, r.event, r.trial, r.condition, r.details, r.clock].map(csvField).join(","),
+          ),
+        ];
+        const blob = new Blob([[...head, ...body].join("\n") + "\n"], { type: "text/csv" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `${$("group").value || "G"}_${$("subject").value}_exp2-math_run${$("run").value}_${stamp(end)}.csv`;
+        a.click();
+      }
+
+      // ---------- run
+      function show(big, small) {
+        $("big").textContent = big;
+        $("small").textContent = small;
+      }
+      function startRun() {
+        audio();
+        plan = buildPlan();
+        rows = [];
+        $("tb").innerHTML = "";
+        meta = {};
+        running = true;
+        $("go").disabled = true;
+        $("stop").disabled = false;
+        $("csv").disabled = true;
+        $("settings").style.opacity = 0.5;
+        runStart = new Date();
+        const perf0 = performance.now();
+        syncPerf = perf0 + 7000;
+        syncClock = new Date(runStart.getTime() + 7000);
+        log(-7, "RUN START", "", "math Collatz", `clock ${clockFull(runStart)}`);
+        let k = 0;
+        timer = setInterval(() => {
+          const now = (performance.now() - syncPerf) / 1000;
+          while (k < plan.length && now >= plan[k].t) {
+            fire(plan[k]);
+            k++;
+          }
+          if (k >= plan.length) finish(true);
+        }, 5);
+      }
+      function fire(p) {
+        if (p.sound) SOUND[p.sound]();
+        if (p.speak) setTimeout(() => say(p.speak), p.sound ? 600 : 0);
+        if (p.show) show(...p.show);
+        if (p.runEnd) {
+          meta.runEnd = new Date(syncClock.getTime() + p.t * 1000);
+          log(
+            p.t,
+            "RUN END",
+            "",
+            p.condition,
+            `completed; clock ${clockFull(meta.runEnd)}; total ${((meta.runEnd - runStart) / 1000).toFixed(1)} s`,
+          );
+          return;
+        }
+        let details =
+          p.lasted != null ? `lasted ${p.lasted.toFixed(2)} s` : `planned ${p.dur.toFixed(2)} s`;
+        if (p.extra) details += `; ${p.extra}`;
+        log(p.t, p.event, p.trial ?? "", p.condition ?? "", details);
+        if (p.answer) {
+          current = p.answer;
+          $("answerBox").style.display = "flex";
+          $("ans").value = "";
+          $("ans").focus();
+        }
+      }
+      function enterAnswer() {
+        if (!current) return;
+        const v = parseInt($("ans").value, 10);
+        if (Number.isNaN(v)) return;
+        const t = (performance.now() - syncPerf) / 1000;
+        log(t, "answer entered", current.trial, "math Collatz", score(current.start, v));
+        current = null;
+        $("answerBox").style.display = "none";
+      }
+      function finish(done) {
+        clearInterval(timer);
+        running = false;
+        speechSynthesis?.cancel?.();
+        if (!done) {
+          const t = (performance.now() - syncPerf) / 1000;
+          log(t, "RUN ABORTED", "", "math Collatz", "");
+          meta.runEnd = new Date();
+          show("Aborted", "");
+        }
+        $("go").disabled = false;
+        $("stop").disabled = true;
+        $("csv").disabled = false;
+        $("settings").style.opacity = 1;
+        $("answerBox").style.display = "none";
+        if (done) downloadCSV();
+      }
+      $("go").onclick = startRun;
+      $("stop").onclick = () => running && finish(false);
+      $("csv").onclick = downloadCSV;
+      $("ok").onclick = enterAnswer;
+      $("ans").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") enterAnswer();
+      });
+      $("test").onclick = () => {
+        SOUND.sync();
+        setTimeout(() => say("three hundred thirteen"), 600);
+      };
+      window.__collatz = { collatz, score, buildPlan }; // for testing
+    </script>
+  </body>
+</html>

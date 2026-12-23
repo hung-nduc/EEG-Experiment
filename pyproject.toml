@@ -1,0 +1,6 @@
+[project]
+name = "eeg-lab-experiments"
+version = "0.1.0"
+description = "EEG lab: eyes open/closed, auditory oddball P300 and Collatz arithmetic"
+requires-python = ">=3.13"
+dependencies = ["matplotlib", "numpy", "pandas", "scipy"]

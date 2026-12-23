@@ -1,0 +1,347 @@
+:root {
+	color-scheme: light;
+	--page: #f4f5f7;
+	--surface: #ffffff;
+	--ink: #191919;
+	--ink-2: #5c5c5c;
+	--line: #dcdee2;
+	--grid: #ececef;
+	--blue: #257de0;
+	--orange: #f47230;
+	--aqua: #00b894;
+	--accent: #a3202a;
+	--good: #006c10;
+}
+@media (prefers-color-scheme: dark) {
+	:root {
+		color-scheme: dark;
+		--page: #101010;
+		--surface: #191919;
+		--ink: #efefef;
+		--ink-2: #a6a6a6;
+		--line: #383838;
+		--grid: #282828;
+		--blue: #338ced;
+		--orange: #e76624;
+		--aqua: #00a888;
+		--accent: #f0757c;
+		--good: #0aac23;
+	}
+}
+* {
+	box-sizing: border-box;
+}
+body {
+	margin: 0;
+	background: var(--page);
+	color: var(--ink);
+	font:
+		16px / 1.5 "Segoe UI",
+		system-ui,
+		sans-serif;
+}
+[hidden] {
+	display: none !important;
+}
+header,
+main {
+	max-width: 1160px;
+	margin: 0 auto;
+	padding: 0 24px;
+}
+header {
+	padding-top: 24px;
+}
+h1 {
+	margin: 0;
+	font-size: 28px;
+	line-height: 1.2;
+}
+h2 {
+	margin: 28px 0 4px;
+	font-size: 24px;
+	line-height: 1.25;
+	text-wrap: balance;
+}
+h3 {
+	margin: 0 0 2px;
+	font-size: 17px;
+}
+p {
+	margin: 4px 0;
+	max-width: 78ch;
+}
+header p,
+.note {
+	color: var(--ink-2);
+}
+.note {
+	font-size: 14px;
+}
+nav {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 24px;
+	margin-top: 16px;
+	border-bottom: 1px solid var(--line);
+}
+nav button {
+	padding: 10px 0;
+	border: 0;
+	border-bottom: 3px solid transparent;
+	background: none;
+	color: var(--ink-2);
+	font: inherit;
+	cursor: pointer;
+}
+nav button[aria-selected="true"] {
+	border-color: var(--accent);
+	color: var(--ink);
+	font-weight: 600;
+}
+:focus-visible {
+	outline: 2px solid var(--blue);
+	outline-offset: 2px;
+}
+main {
+	padding-bottom: 48px;
+}
+.controls {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: end;
+	gap: 12px 20px;
+	margin: 16px 0;
+	padding: 14px 16px;
+	border: 1px solid var(--line);
+	border-radius: 8px;
+	background: var(--surface);
+}
+.controls label {
+	display: grid;
+	gap: 2px;
+	color: var(--ink-2);
+	font-size: 13px;
+}
+.controls label.tick {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 34px;
+	color: var(--ink);
+	font-size: 15px;
+}
+.controls input[type="number"],
+select {
+	height: 34px;
+	padding: 0 8px;
+	border: 1px solid var(--line);
+	border-radius: 6px;
+	background: var(--surface);
+	color: var(--ink);
+	font: inherit;
+}
+.controls input[type="number"] {
+	width: 88px;
+}
+.controls input[type="range"] {
+	width: 170px;
+	height: 34px;
+	accent-color: var(--blue);
+}
+.controls output {
+	color: var(--ink);
+	font-variant-numeric: tabular-nums;
+}
+.controls button {
+	height: 34px;
+	padding: 0 14px;
+	border: 1px solid var(--line);
+	border-radius: 6px;
+	background: var(--page);
+	color: var(--ink);
+	font: inherit;
+	cursor: pointer;
+}
+.controls button:disabled {
+	opacity: 0.5;
+	cursor: default;
+}
+.controls .state button {
+	margin-left: 6px;
+}
+.controls input[type="file"] {
+	height: 34px;
+	color: var(--ink);
+	font: inherit;
+}
+.controls select {
+	max-width: 200px;
+}
+.controls .state {
+	flex-basis: 100%;
+	margin: 0;
+	color: var(--ink-2);
+	font-size: 14px;
+}
+.stats {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px 40px;
+	margin: 20px 0;
+}
+.stats div {
+	display: grid;
+}
+.stats b {
+	font-size: 26px;
+	line-height: 1.2;
+}
+.stats span {
+	color: var(--ink-2);
+	font-size: 14px;
+}
+.grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 16px;
+}
+.card {
+	min-width: 0;
+	padding: 16px;
+	border: 1px solid var(--line);
+	border-radius: 8px;
+	background: var(--surface);
+}
+.wide {
+	grid-column: 1 / -1;
+}
+.legend {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 18px;
+	margin: 6px 0;
+	font-size: 14px;
+}
+.legend i {
+	display: inline-block;
+	width: 18px;
+	height: 3px;
+	margin-right: 6px;
+	vertical-align: middle;
+	background: var(--c);
+}
+.legend i.area {
+	height: 12px;
+	border-radius: 2px;
+	opacity: 0.35;
+}
+.legend i.box {
+	width: 12px;
+	height: 12px;
+	border-radius: 2px;
+}
+.legend i.dash {
+	background: repeating-linear-gradient(
+		90deg,
+		var(--c) 0 5px,
+		transparent 5px 8px
+	);
+}
+.row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 16px;
+	font-size: 14px;
+}
+.row input[type="range"] {
+	flex: 1 1 200px;
+	accent-color: var(--blue);
+}
+svg {
+	display: block;
+	width: 100%;
+	overflow: visible;
+}
+svg text {
+	fill: var(--ink-2);
+	font:
+		12px "Segoe UI",
+		system-ui,
+		sans-serif;
+}
+svg text.value {
+	fill: var(--ink);
+	font-size: 13px;
+}
+details {
+	margin-top: 10px;
+	font-size: 14px;
+}
+summary {
+	color: var(--ink-2);
+	cursor: pointer;
+}
+.scroll {
+	overflow-x: auto;
+}
+table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 14px;
+	font-variant-numeric: tabular-nums;
+}
+th,
+td {
+	padding: 6px 10px 6px 0;
+	border-bottom: 1px solid var(--grid);
+	text-align: right;
+	white-space: nowrap;
+}
+th {
+	color: var(--ink-2);
+	font-weight: 600;
+}
+th:first-child,
+td:first-child {
+	text-align: left;
+}
+#check td:nth-child(2),
+#check th:nth-child(2) {
+	text-align: left;
+}
+.ok {
+	color: var(--good);
+}
+.bad {
+	color: var(--accent);
+	font-weight: 600;
+}
+#tip {
+	position: fixed;
+	z-index: 5;
+	max-width: 260px;
+	padding: 8px 10px;
+	border: 1px solid var(--line);
+	border-radius: 6px;
+	background: var(--surface);
+	box-shadow: 0 4px 14px rgb(0 0 0 / 18%);
+	font-size: 13px;
+	pointer-events: none;
+}
+#tip strong {
+	display: block;
+}
+#tip span {
+	display: block;
+}
+@media (max-width: 760px) {
+	.grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	header,
+	main {
+		padding-inline: 16px;
+	}
+}

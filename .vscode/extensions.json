@@ -1,0 +1,14 @@
+{
+  "recommendations": [
+    "ms-python.python",
+    "ms-python.vscode-pylance",
+    "ms-python.debugpy",
+    "ms-python.vscode-python-envs",
+    "ms-toolsai.jupyter",
+    "ms-toolsai.jupyter-renderers",
+    "ms-toolsai.datawrangler",
+    "quarto.quarto",
+    "mechatroner.rainbow-csv",
+    "qwtel.sqlite-viewer"
+  ]
+}
