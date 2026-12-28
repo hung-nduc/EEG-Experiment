@@ -43,4 +43,4 @@ uv run python 04_source_code/analysis/signal_exercises.py
 
 ## Privacy
 
-The recordings are identified only as S01, and the recording dates are replaced by 1 January 1985. The times of day are real. Keep this repository private unless the subject has agreed to publication. Never add original Natus exports: their headers hold the subject's name and the recording date.
+The recordings are identified only as S01, and the recording dates are replaced by 1 January 1985. The times of day are real. The subject has agreed to the publication of these recordings. Never add original Natus exports: their headers hold the subject's name and the recording date.
