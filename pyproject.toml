@@ -3,4 +3,12 @@ name = "eeg-lab-experiments"
 version = "0.1.0"
 description = "EEG lab: eyes open/closed, auditory oddball P300 and Collatz arithmetic"
 requires-python = ">=3.13"
-dependencies = ["matplotlib", "numpy", "pandas", "scipy"]
+dependencies = [
+    "matplotlib",
+    "numpy",
+    "openpyxl>=3.1.5",
+    "pandas",
+    "pywavelets>=1.10.0",
+    "scikit-learn>=1.10.0",
+    "scipy",
+]

@@ -1,0 +1,6 @@
+method,hum_50_uV,hum_100_uV,alpha_uV2,error_uV
+No filter,261.719,58.5199,289.715,261.396
+"IIR notch, Q = 30",10.8449,58.5121,289.678,8.15552
+Butterworth band-stop 48-52 Hz,0.0289384,58.5199,289.714,2.59048
+"FIR low-pass 40 Hz, 129 taps",0.285508,0.0124497,290.491,2.99741
+"Sine subtraction, 1-s windows",8.08078,58.5199,289.72,12.4214

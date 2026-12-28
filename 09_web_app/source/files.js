@@ -21,17 +21,17 @@ function readEdf(buffer) {
 	const bytes = new Uint8Array(buffer);
 	if (bytes[0] === 255)
 		throw new Error(
-			"This is a BDF file (24-bit). Only EDF and CSV can be opened.",
+			t("This is a BDF file (24-bit). Only EDF and CSV can be opened."),
 		);
 	const text = (from, n) =>
 		String.fromCharCode(...bytes.subarray(from, from + n)).trim();
 	if (text(0, 8) !== "0" || bytes.length < 512)
-		throw new Error("This is not an EDF file.");
+		throw new Error(t("This is not an EDF file."));
 	const headerSize = Number(text(184, 8));
 	const seconds = Number(text(244, 8));
 	const count = Number(text(252, 4));
 	if (!(count > 0) || headerSize !== 256 * (count + 1) || !(seconds > 0))
-		throw new Error("The EDF header is damaged.");
+		throw new Error(t("The EDF header is damaged."));
 	const field = (offset, width, i) =>
 		text(256 + count * offset + width * i, width);
 	let at = 0;
@@ -51,7 +51,7 @@ function readEdf(buffer) {
 	});
 	const recordBytes = at * 2;
 	const records = Math.floor((bytes.length - headerSize) / recordBytes);
-	if (records < 1) throw new Error("The EDF file holds no data records.");
+	if (records < 1) throw new Error(t("The EDF file holds no data records."));
 	const view = new DataView(buffer);
 	const sample = (ch, r, i) =>
 		view.getInt16(headerSize + r * recordBytes + (ch.at + i) * 2, true);
@@ -81,14 +81,14 @@ function readEdf(buffer) {
 	const signals = all.filter(
 		(ch) => ch.label !== "EDF Annotations" && ch.n > 0,
 	);
-	if (!signals.length) throw new Error("The EDF file holds no signals.");
+	if (!signals.length) throw new Error(t("The EDF file holds no signals."));
 	const rates = {};
 	for (const ch of signals) rates[ch.n] = (rates[ch.n] ?? 0) + 1;
 	const n = Number(Object.keys(rates).sort((a, b) => rates[b] - rates[a])[0]);
 	const channels = {};
 	const flat = [];
 	for (const ch of signals.filter((c) => c.n === n)) {
-		let name = ch.label || "Signal";
+		let name = ch.label || t("Signal");
 		for (let k = 2; name in channels; k++) name = `${ch.label} (${k})`;
 		const toMicrovolt = { mV: 1000, V: 1e6 }[ch.unit] ?? 1;
 		const gain = (ch.pmax - ch.pmin) / (ch.dmax - ch.dmin);
@@ -145,19 +145,19 @@ function readCsv(text) {
 	const rows = lines.map((l) => l.split(",").map(Number));
 	if (!/^time/i.test(names[0]) || names.length < 2 || rows.length < 16) {
 		throw new Error(
-			"The CSV needs a first column named time_s, then one column per signal.",
+			t("The CSV needs a first column named time_s, then one column per signal."),
 		);
 	}
 	if (
 		rows.some((r) => r.length !== names.length || !r.every(Number.isFinite))
 	) {
 		throw new Error(
-			"The CSV has empty or non-numeric cells, so it is not a continuous signal.",
+			t("The CSV has empty or non-numeric cells, so it is not a continuous signal."),
 		);
 	}
 	const t = rows.map((r) => r[0]);
 	const typical = median(t.slice(1).map((v, i) => v - t[i]));
-	if (!(typical > 0)) throw new Error("The time column does not increase.");
+	if (!(typical > 0)) throw new Error(t("The time column does not increase."));
 	const pieces = [];
 	let first = 0;
 	for (let i = 1; i <= t.length; i++) {

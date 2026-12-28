@@ -1,0 +1,9 @@
+noise,method,error_uV,error_sd_uV
+Real EEG background,No processing,10.8423,4.71141
+Real EEG background,"Wavelet, soft threshold",8.57824,5.02375
+Real EEG background,Output set to zero,1.57156,0.0
+Real EEG background,"Low-pass filter, 8 Hz",10.1409,4.88186
+White noise,No processing,11.7405,0.478371
+White noise,"Wavelet, soft threshold",1.80729,0.340295
+White noise,Output set to zero,1.57156,0.0
+White noise,"Low-pass filter, 8 Hz",3.23976,0.65298

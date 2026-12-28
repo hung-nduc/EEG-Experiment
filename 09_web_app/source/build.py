@@ -1,27 +1,37 @@
-"""Build EEG_Explorer.html: one offline page with the code and the S01 data inside.
+"""Build EEG_Explorer.html: one offline page with the code, the figures and the S01 data.
 
-Run from the folder that holds 02_raw_data:
-    python 09_web_app/source/build.py
+The folder 09_web_app stands beside 02_raw_data, 03_results and
+04_source_code, or beside the folder final_submission that holds them:
+    python source/build.py
 
-Needs only NumPy. Run 04_source_code/analysis/eeg_analysis.py first if the analysis
-changed: the page is checked against 03_processed_data/results.json.
+Needs NumPy, SciPy, pandas, Matplotlib, PyWavelets, openpyxl and scikit-learn.
+It takes about one minute, because the report's programs run again to give the
+figures. The page is checked against 03_results/processed_data/results.json.
 """
 
 import base64
 import csv
 import json
 import sys
+from itertools import pairwise
 from pathlib import Path
 
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parents[1]
+ROOT = next(
+    folder
+    for folder in (HERE.parents[1], HERE.parents[1] / "final_submission")
+    if (folder / "02_raw_data").is_dir()
+)
 sys.path.insert(0, str(ROOT / "04_source_code" / "analysis"))
 from edfd import read_edfd
+from report_build import generate
 
 RAW = ROOT / "02_raw_data"
-PYTHON = json.loads((ROOT / "03_processed_data" / "results.json").read_text("utf-8"))
+PYTHON = json.loads(
+    (ROOT / "03_results" / "processed_data" / "results.json").read_text("utf-8")
+)
 
 
 def recording(folder, chans):
@@ -52,7 +62,7 @@ def recording(folder, chans):
         }
     segments = [
         [float(onsets[a]), int((b - a) * fs)]
-        for a, b in zip(breaks[:-1], breaks[1:], strict=True)
+        for a, b in pairwise(breaks)
     ]
     return {"segments": segments, "channels": channels}
 
@@ -82,7 +92,9 @@ def exp2():
     return {
         "recording": recording(folder, ["Cz", "Oz", "A1", "A2"]),
         "start": PYTHON["exp2"]["T0_edf_s"],
-        "tones": [[float(r["onset_s"]), int(r["event_type"] == "target")] for r in tones],
+        "tones": [
+            [float(r["onset_s"]), int(r["event_type"] == "target")] for r in tones
+        ],
         "behaviour": PYTHON["exp2"]["behaviour"],
     }
 
@@ -105,9 +117,24 @@ def main():
     page = (HERE / "template.html").read_text("utf-8")
     parts = {
         "/*STYLE*/": (HERE / "style.css").read_text("utf-8"),
+        "/*VIETNAMESE*/": "const VIETNAMESE = "
+        + (HERE / "vi.json").read_text("utf-8").replace("<", "\\u003c")
+        + ";",
         "/*DATA*/": f"const DATA = {json.dumps(data, separators=(',', ':'))};",
+        "/*REPORT_DATA*/": json.dumps(
+            generate(ROOT), ensure_ascii=False, separators=(",", ":"), allow_nan=False
+        ).replace("<", "\\u003c"),
     }
-    for name in ("dsp", "analysis", "files", "app"):
+    for name in (
+        "i18n",
+        "dsp",
+        "analysis",
+        "files",
+        "report_plot",
+        "report_live",
+        "report",
+        "app",
+    ):
         parts[f"/*{name.upper()}*/"] = (HERE / f"{name}.js").read_text("utf-8")
     for mark, text in parts.items():
         assert page.count(mark) == 1, mark

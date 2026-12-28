@@ -9,9 +9,9 @@ Data and code of three EEG experiments with one subject (S01), recorded on a Nat
 | Folder | Content |
 |---|---|
 | `02_raw_data` | EEG recordings (EDF+, name removed) and stimulus logs |
-| `03_processed_data` | Cleaned signals, epochs, averages, spectra, band power and results |
-| `04_source_code` | Stimulus pages and Python analysis; its README explains each step |
-| `09_web_app` | `EEG_Explorer.html`: offline app to load, explore, process and export EEG data |
+| `03_results` | Processed data (signals, epochs, spectra, band power), tables and charts |
+| `04_source_code` | Stimulus pages and Python analysis; its README explains each step, and `analysis/README.md` is the detailed code guide |
+| `09_web_app` | `EEG_Explorer.html`: offline app (English / Vietnamese) to load, explore, process and export EEG data, with interactive result figures. `giaithichhinhanh.html` explains the figures in Vietnamese |
 
 ## Run
 
@@ -31,6 +31,14 @@ uv run python 04_source_code/analysis/noise_analysis.py
 
 ```powershell
 uv run python 04_source_code/analysis/export_processed.py
+```
+
+```powershell
+uv run python 04_source_code/analysis/compare_states.py
+```
+
+```powershell
+uv run python 04_source_code/analysis/signal_exercises.py
 ```
 
 ## Privacy

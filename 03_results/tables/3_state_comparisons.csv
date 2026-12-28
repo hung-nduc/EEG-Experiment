@@ -1,0 +1,57 @@
+state,compared_with,channel,band,mean_uV2,compared_mean_uV2,ratio,change_pct,mann_whitney_p
+Eyes closed,Eyes open,O1,delta,19.5108,19.6329,0.99378,-0.622002,0.781172
+Eyes closed,Eyes open,O1,theta,15.2186,4.46506,3.40838,240.838,5.649e-08
+Eyes closed,Eyes open,O1,alpha,268.855,4.99913,53.7804,5278.04,2.07692e-10
+Eyes closed,Eyes open,O1,beta,25.3143,6.02999,4.19807,319.807,4.44074e-10
+Eyes closed,Eyes open,A1-A2,delta,8.83972,6.76114,1.30743,30.743,0.186296
+Eyes closed,Eyes open,A1-A2,theta,5.82808,5.91505,0.985298,-1.47021,0.872928
+Eyes closed,Eyes open,A1-A2,alpha,7.31169,3.78966,1.92938,92.938,2.98346e-06
+Eyes closed,Eyes open,A1-A2,beta,7.9677,7.46836,1.06686,6.68595,0.0391702
+Collatz,Clean rest,Cz,delta,29.4453,34.7806,0.846603,-15.3397,0.614884
+Collatz,Clean rest,Cz,theta,12.9272,36.5436,0.353746,-64.6254,5.69951e-05
+Collatz,Clean rest,Cz,alpha,39.0372,82.2728,0.474484,-52.5516,6.3406e-05
+Collatz,Clean rest,Cz,beta,12.7025,18.7954,0.675828,-32.4172,0.00098281
+Collatz,Clean rest,Oz,delta,15.4,22.923,0.671812,-32.8188,0.378615
+Collatz,Clean rest,Oz,theta,9.91431,15.0664,0.658042,-34.1958,0.0035221
+Collatz,Clean rest,Oz,alpha,188.919,302.545,0.624432,-37.5568,0.0095686
+Collatz,Clean rest,Oz,beta,18.4519,23.89,0.772369,-22.7631,0.0497453
+Collatz,Clean rest,A1-A2,delta,6.17424,7.47176,0.826343,-17.3657,0.237079
+Collatz,Clean rest,A1-A2,theta,3.43583,3.33019,1.03172,3.1722,0.724703
+Collatz,Clean rest,A1-A2,alpha,5.11907,7.71754,0.663303,-33.6697,0.0368045
+Collatz,Clean rest,A1-A2,beta,6.95246,5.329,1.30465,30.4646,0.0235731
+Check rest,Clean rest,Cz,delta,29.0487,34.7806,0.8352,-16.48,0.574708
+Check rest,Clean rest,Cz,theta,18.7523,36.5436,0.513149,-48.6851,0.0112292
+Check rest,Clean rest,Cz,alpha,77.549,82.2728,0.942583,-5.74174,0.506022
+Check rest,Clean rest,Cz,beta,14.8529,18.7954,0.790241,-20.9759,0.0483417
+Check rest,Clean rest,Oz,delta,17.856,22.923,0.778954,-22.1046,0.574708
+Check rest,Clean rest,Oz,theta,10.2537,15.0664,0.680568,-31.9432,0.0234937
+Check rest,Clean rest,Oz,alpha,308.218,302.545,1.01875,1.87525,0.677664
+Check rest,Clean rest,Oz,beta,18.6014,23.89,0.778628,-22.1372,0.105008
+Check rest,Clean rest,A1-A2,delta,5.45537,7.47176,0.730131,-26.9869,0.339071
+Check rest,Clean rest,A1-A2,theta,3.61102,3.33019,1.08433,8.43274,0.466985
+Check rest,Clean rest,A1-A2,alpha,5.75408,7.71754,0.745585,-25.4415,0.0883479
+Check rest,Clean rest,A1-A2,beta,6.46411,5.329,1.21301,21.3007,0.0705923
+Collatz,Check rest,Cz,delta,29.4453,29.0487,1.01365,1.3653,0.900764
+Collatz,Check rest,Cz,theta,12.9272,18.7523,0.689364,-31.0636,0.0323052
+Collatz,Check rest,Cz,alpha,39.0372,77.549,0.503387,-49.6613,0.0112292
+Collatz,Check rest,Cz,beta,12.7025,14.8529,0.855219,-14.4781,0.16379
+Collatz,Check rest,Oz,delta,15.4,17.856,0.862455,-13.7545,0.394165
+Collatz,Check rest,Oz,theta,9.91431,10.2537,0.966901,-3.30987,0.492822
+Collatz,Check rest,Oz,alpha,188.919,308.218,0.612938,-38.7062,0.0126341
+Collatz,Check rest,Oz,beta,18.4519,18.6014,0.991962,-0.803818,0.532969
+Collatz,Check rest,A1-A2,delta,6.17424,5.45537,1.13177,13.1773,0.632649
+Collatz,Check rest,A1-A2,theta,3.43583,3.61102,0.951486,-4.85143,0.884333
+Collatz,Check rest,A1-A2,alpha,5.11907,5.75408,0.889642,-11.0358,0.0773077
+Collatz,Check rest,A1-A2,beta,6.95246,6.46411,1.07555,7.55478,0.574708
+Clean rest,Oddball,Cz,delta,34.7806,40.0949,0.867457,-13.2543,0.661348
+Clean rest,Oddball,Cz,theta,36.5436,9.85738,3.70723,270.723,1.27043e-09
+Clean rest,Oddball,Cz,alpha,82.2728,7.34314,11.204,1020.4,5.20774e-13
+Clean rest,Oddball,Cz,beta,18.7954,6.976,2.6943,169.43,2.57582e-12
+Clean rest,Oddball,Oz,delta,22.923,26.7212,0.857859,-14.2141,0.648285
+Clean rest,Oddball,Oz,theta,15.0664,5.40778,2.78605,178.605,3.67947e-09
+Clean rest,Oddball,Oz,alpha,302.545,6.64339,45.5407,4454.07,4.78242e-13
+Clean rest,Oddball,Oz,beta,23.89,5.3703,4.44854,344.854,1.00904e-12
+Clean rest,Oddball,A1-A2,delta,7.47176,10.4367,0.715916,-28.4084,0.0141079
+Clean rest,Oddball,A1-A2,theta,3.33019,3.97666,0.837434,-16.2566,0.181943
+Clean rest,Oddball,A1-A2,alpha,7.71754,3.31322,2.32931,132.931,1.0082e-06
+Clean rest,Oddball,A1-A2,beta,5.329,7.0492,0.755972,-24.4028,0.00016722

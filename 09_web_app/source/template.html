@@ -11,25 +11,93 @@
 </head>
 <body>
 <header>
+  <div class="language" role="group" aria-label="Language / Ngôn ngữ">
+    <button type="button" data-language="en" lang="en">English</button>
+    <button type="button" data-language="vi" lang="vi">Tiếng Việt</button>
+  </div>
   <h1>EEG Explorer</h1>
-  <p>Three recordings of subject S01, processed in this page from the original samples. Works without internet.</p>
-  <nav role="tablist" aria-label="Experiments">
-    <button type="button" role="tab" id="tab-exp1" aria-controls="exp1">Eyes open / closed</button>
-    <button type="button" role="tab" id="tab-exp2" aria-controls="exp2">Oddball P300</button>
-    <button type="button" role="tab" id="tab-exp3" aria-controls="exp3">Collatz arithmetic</button>
-    <button type="button" role="tab" id="tab-file" aria-controls="file">Open a file</button>
-    <button type="button" role="tab" id="tab-check" aria-controls="check">Check against Python</button>
+  <p data-t>The 33 report figures and the three recordings of subject S01, processed in this page from the original samples. Works without internet.</p>
+  <nav role="tablist" aria-label="EEG Explorer">
+    <button type="button" role="tab" id="tab-report" aria-controls="report" data-t>Report figures</button>
+    <button type="button" role="tab" id="tab-exp1" aria-controls="exp1" data-t>Eyes open / closed</button>
+    <button type="button" role="tab" id="tab-exp2" aria-controls="exp2" data-t>Oddball P300</button>
+    <button type="button" role="tab" id="tab-exp3" aria-controls="exp3" data-t>Collatz arithmetic</button>
+    <button type="button" role="tab" id="tab-file" aria-controls="file" data-t>Open a file</button>
+    <button type="button" role="tab" id="tab-check" aria-controls="check" data-t>Check against Python</button>
   </nav>
 </header>
 <main>
+  <section role="tabpanel" id="report" aria-labelledby="tab-report" hidden></section>
   <section role="tabpanel" id="exp1" aria-labelledby="tab-exp1" hidden></section>
   <section role="tabpanel" id="exp2" aria-labelledby="tab-exp2" hidden></section>
   <section role="tabpanel" id="exp3" aria-labelledby="tab-exp3" hidden></section>
   <section role="tabpanel" id="file" aria-labelledby="tab-file" hidden></section>
   <section role="tabpanel" id="check" aria-labelledby="tab-check" hidden></section>
+  <details class="prompt-log" data-only="en">
+    <summary>Prompts used to develop this app</summary>
+    <p>The page was written with AI assistants. Rows 1–5 are the first version, rows 6–8 the second one, row 9 the merged app.</p>
+    <div class="prompt-scroll">
+      <table>
+        <thead><tr><th scope="col">No.</th><th scope="col">Prompt</th><th scope="col">Result</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">1</th><td>The course guideline for the final report, pasted in full, including the bonus-point requirements (load, visualise, process and export measurement data)</td><td>The specification of the app</td></tr>
+          <tr><th scope="row">2</th><td>“Have you done the offline web app for bonus points?”</td><td>A plan: one offline HTML file with a tab for each experiment, checked against the report</td></tr>
+          <tr><th scope="row">3</th><td>“is HTML enough or you need HTML with wasm?”</td><td>Decision for plain HTML and JavaScript, opened with a double-click</td></tr>
+          <tr><th scope="row">4</th><td>“while making the app, i would create a gh repo for you to put all analysis code and (wiped) edf file in. you agree?”</td><td>A plan for a separate repository that holds only anonymised data</td></tr>
+          <tr><th scope="row">5</th><td>“Build both”</td><td>The app and its tests, with file loading and CSV export</td></tr>
+          <tr><th scope="row">6</th><td>The bonus-point requirements again, with a request in Vietnamese: the page should make every figure from Chapter 7 to the end, and let the team use them to show others what happens in the signals. The Vietnamese version of this table has the full text.</td><td>An interactive library of Figures 7.1–7.21 and 8.1–8.12, with SVG and CSV export</td></tr>
+          <tr><th scope="row">7</th><td><span lang="vi">“ủa vẫn là file cũ tôi thấy có sửa gì đâu? Giờ docs viết hết = tiếng việt nhé”</span> (It is still the old file. Write all documents in Vietnamese.)</td><td>Vietnamese page and documentation. The page opens at the report figures</td></tr>
+          <tr><th scope="row">8</th><td><span lang="vi">“nó chỉ là cái ảnh thay đổi được kích thước thôi, không đạt yêu cầu”</span> (It is only a picture that changes size. That does not meet the requirement.)</td><td>Plots drawn from the numbers: measuring a range, slices, lines on and off, and recalculation from the EDF files</td></tr>
+          <tr><th scope="row">9</th><td>“Merge them”</td><td>One app in English and Vietnamese. The figures come straight from the report’s own programs</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+  <details class="prompt-log" data-only="vi" hidden>
+    <summary>Bảng câu lệnh đã gửi cho AI</summary>
+    <p>Trang được viết với trợ lý AI. Các mục 1–5 thuộc phiên bản đầu, 6–8 thuộc phiên bản thứ hai, mục 9 là bản hợp nhất.</p>
+    <div class="prompt-scroll">
+      <table>
+        <thead><tr><th scope="col">STT</th><th scope="col">Nội dung yêu cầu</th><th scope="col">Kết quả</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">1</th><td>Hướng dẫn báo cáo cuối kỳ, gồm yêu cầu điểm cộng về nạp, trực quan hóa, xử lý và xuất dữ liệu đo. Phụ lục C tóm tắt yêu cầu này.</td><td>Đặc tả ứng dụng.</td></tr>
+          <tr><th scope="row">2</th><td>Bạn đã làm ứng dụng web ngoại tuyến để lấy điểm cộng chưa?<details><summary>Xem nguyên văn</summary><p lang="en">Have you done the offline web app for bonus points?</p></details></td><td>Kế hoạch ứng dụng ngoại tuyến và đối chiếu với báo cáo.</td></tr>
+          <tr><th scope="row">3</th><td>Chỉ dùng HTML là đủ hay cần thêm WebAssembly?<details><summary>Xem nguyên văn</summary><p lang="en">is HTML enough or you need HTML with wasm?</p></details></td><td>Chọn HTML và JavaScript thuần, mở bằng trình duyệt.</td></tr>
+          <tr><th scope="row">4</th><td>Trong lúc làm ứng dụng, mình sẽ tạo kho GitHub để lưu toàn bộ mã phân tích và EDF đã ẩn danh. Bạn đồng ý chứ?<details><summary>Xem nguyên văn</summary><p lang="en">while making the app, i would create a gh repo for you to put all analysis code and (wiped) edf file in. you agree?</p></details></td><td>Kế hoạch kho mã với dữ liệu EDF đã ẩn danh.</td></tr>
+          <tr><th scope="row">5</th><td>Làm cả hai.<details><summary>Xem nguyên văn</summary><p lang="en">Build both</p></details></td><td>Ứng dụng, kiểm thử, nạp tệp và xuất CSV.</td></tr>
+          <tr><th scope="row">6</th><td>
+            <p>Tạo lại toàn bộ hình từ phần 7 trở đi để tương tác và trình bày hiện tượng trong tín hiệu. Ứng dụng ngoại tuyến cần nạp, trực quan hóa, xử lý và xuất dữ liệu đo, kèm bảng câu lệnh nếu dùng AI.</p>
+            <details><summary>Xem nguyên văn</summary>
+            <p>các phân tích ở phần 7 đến hết có thể tạo được:</p>
+            <div lang="en">
+            <p>Bonus points will be awarded to groups that develop an offline web application capable of:</p>
+            <ul>
+              <li>Loading measurement data.</li>
+              <li>Visualizing and exploring the measurement data.</li>
+              <li>Performing basic data processing operations.</li>
+              <li>Exporting the processed results as new data files.</li>
+            </ul>
+            <p>If AI tools are used to develop the application, you must also include a table documenting the prompts used during the development process.</p>
+            </div>
+            <p>Trong file nên có cách để có thể sinh ra được mọi ảnh trong phần từ 7 đến hết, tương tác được với chúng, nghĩa là tôi có thể dựa vào hình ảnh đó cho người khác xem được điều gì đặc biệt xảy ra với tín hiệu của tôi</p>
+            </details>
+          </td><td>Thư viện tương tác Hình 7.1–7.21 và 8.1–8.12, chú thích trình bày, tải SVG và CSV.</td></tr>
+          <tr><th scope="row">7</th><td>ủa vẫn là file cũ tôi thấy có sửa gì đâu? Giờ docs viết hết = tiếng việt nhé</td><td>Tài liệu và giao diện tiếng Việt. Trang mở thẳng đến bộ hình báo cáo.</td></tr>
+          <tr><th scope="row">8</th><td>nó chỉ là cái ảnh thay đổi được kích thước thôi, không đạt yêu cầu</td><td>Vẽ lại biểu đồ từ số liệu, đo vùng chọn, tách lát cắt, bật tắt đường và tính lại các phân tích chính từ EDF.</td></tr>
+          <tr><th scope="row">9</th><td>Hợp nhất hai phiên bản ứng dụng.<details><summary>Xem nguyên văn</summary><p lang="en">Merge them</p></details></td><td>Một ứng dụng hai ngôn ngữ (Anh, Việt). Hình lấy trực tiếp từ chương trình của báo cáo.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+  <p class="note" data-only="vi" hidden>Cách tính và cách đọc từng hình: <a href="giaithichhinhanh.html">Giải thích hình ảnh EEG</a>.</p>
 </main>
 <div id="tip" role="status" hidden></div>
 <script id="data">/*DATA*/</script>
+<script id="vietnamese">/*VIETNAMESE*/</script>
+<script>
+/*I18N*/
+</script>
+<script id="report-data" type="application/json">/*REPORT_DATA*/</script>
 <script>
 /*DSP*/
 </script>
@@ -38,6 +106,15 @@
 </script>
 <script>
 /*FILES*/
+</script>
+<script>
+/*REPORT_PLOT*/
+</script>
+<script>
+/*REPORT_LIVE*/
+</script>
+<script>
+/*REPORT*/
 </script>
 <script>
 /*APP*/

@@ -170,6 +170,7 @@ function runExp1(s) {
 					)
 				: null,
 			peak: peak === null ? null : (peak * FS) / WINDOW,
+			spectrum: avg,
 		};
 	});
 	const enough = pooled.open.length > 8 && pooled.closed.length > 8;
@@ -223,7 +224,7 @@ function peakBetween(y, from, to, sign) {
 	return { uv: y[best], ms: LAT[best] };
 }
 
-function runExp2(s) {
+function runExp2(s, { keepEpochs = false, test = true } = {}) {
 	const segs = signal("exp2", s);
 	const kept = { standard: [], target: [] };
 	let lost = 0;
@@ -244,6 +245,7 @@ function runExp2(s) {
 		standard,
 		target,
 	};
+	if (keepEpochs) out.epochs = kept;
 	if (!standard || !target) return out;
 	const late = LAT.flatMap((t, i) => (t >= 300 && t <= 500 ? [i] : []));
 	const means = (list) => list.map((e) => mean(late.map((i) => e[i])));
@@ -263,7 +265,7 @@ function runExp2(s) {
 			P2: peakBetween(target.avg, 150, 260, 1),
 		},
 	};
-	if (a.length > 1 && b.length > 1) {
+	if (test && a.length > 1 && b.length > 1) {
 		out.t =
 			(mean(a) - mean(b)) /
 			Math.sqrt(variance(a) / a.length + variance(b) / b.length);
@@ -370,6 +372,10 @@ function runFile(s) {
 
 // ------------------------------------------------------- comparison with the Python run
 /** Rows of [group, quantity, app value, Python value, relative tolerance]. */
+function translateBlockName(name) {
+	return name.replace("Eyes open", t("Eyes open")).replace("Eyes closed", t("Eyes closed"));
+}
+
 function compareWithPython() {
 	const py = DATA.python;
 	const rows = [];
@@ -380,59 +386,59 @@ function compareWithPython() {
 	const e1 = runExp1(DEFAULTS.exp1);
 	for (const b of e1.blocks) {
 		const ref = py.exp1.conditions[b.name];
-		add("Experiment 1", `${b.name}: windows`, b.n, ref.n_windows);
-		add("Experiment 1", `${b.name}: alpha power (µV²)`, b.alpha, ref.alpha_uV2);
-		add("Experiment 1", `${b.name}: relative alpha`, b.relative, ref.alpha_rel);
+		add(t("Experiment 1"), t`${translateBlockName(b.name)}: windows`, b.n, ref.n_windows);
+		add(t("Experiment 1"), t`${translateBlockName(b.name)}: alpha power (µV²)`, b.alpha, ref.alpha_uV2);
+		add(t("Experiment 1"), t`${translateBlockName(b.name)}: relative alpha`, b.relative, ref.alpha_rel);
 		add(
-			"Experiment 1",
-			`${b.name}: alpha peak (Hz)`,
+			t("Experiment 1"),
+			t`${translateBlockName(b.name)}: alpha peak (Hz)`,
 			b.peak,
 			ref.peak_alpha_Hz,
 		);
 	}
 	add(
-		"Experiment 1",
-		"Alpha, closed / open",
+		t("Experiment 1"),
+		t("Alpha, closed / open"),
 		e1.ratio,
 		py.exp1.alpha_ratio_closed_over_open,
 	);
-	add("Experiment 1", "Mann-Whitney p", e1.p, py.exp1.mannwhitney_p);
+	add(t("Experiment 1"), t("Mann-Whitney p"), e1.p, py.exp1.mannwhitney_p);
 
 	for (const ch of ["Cz", "Oz"]) {
-		const g = `Experiment 2, ${ch}`;
+		const g = t`Experiment 2, ${ch}`;
 		const e2 = runExp2({ ...DEFAULTS.exp2, channel: ch });
 		const ref = py.exp2[ch];
-		add(g, "Standard tones averaged", e2.n.standard, ref.n_standard);
-		add(g, "Target tones averaged", e2.n.target, ref.n_target);
-		add(g, "Tones lost at a pause or edge", e2.lost, ref.lost_in_gap_or_edge);
-		add(g, "Epochs rejected", e2.rejected, ref["rejected_p2p>100uV"]);
+		add(g, t("Standard tones averaged"), e2.n.standard, ref.n_standard);
+		add(g, t("Target tones averaged"), e2.n.target, ref.n_target);
+		add(g, t("Tones lost at a pause or edge"), e2.lost, ref.lost_in_gap_or_edge);
+		add(g, t("Epochs rejected"), e2.rejected, ref["rejected_p2p>100uV"]);
 		for (const kind of ["standard", "target"]) {
 			for (const pk of ["N1", "P2"]) {
 				add(
 					g,
-					`${pk} to ${kind}s (µV)`,
+					t`${pk} to ${kind === "standard" ? t("standards") : t("targets")} (µV)`,
 					e2.peaks[kind][pk].uv,
 					ref.erp[kind][`${pk}_uV`],
 				);
 				add(
 					g,
-					`${pk} to ${kind}s (ms)`,
+					t`${pk} to ${kind === "standard" ? t("standards") : t("targets")} (ms)`,
 					e2.peaks[kind][pk].ms,
 					ref.erp[kind][`${pk}_ms`],
 				);
 			}
 		}
-		add(g, "Difference peak (µV)", e2.p3.uv, ref.erp.P3_diff_peak_uV);
-		add(g, "Difference peak (ms)", e2.p3.ms, ref.erp.P3_diff_peak_ms);
+		add(g, t("Difference peak (µV)"), e2.p3.uv, ref.erp.P3_diff_peak_uV);
+		add(g, t("Difference peak (ms)"), e2.p3.ms, ref.erp.P3_diff_peak_ms);
 		add(
 			g,
-			"300–500 ms, targets (µV)",
+			t("300–500 ms, targets (µV)"),
 			e2.lateTarget,
 			ref.erp.mean_300_500_target_uV,
 		);
 		add(
 			g,
-			"300–500 ms, standards (µV)",
+			t("300–500 ms, standards (µV)"),
 			e2.lateStandard,
 			ref.erp.mean_300_500_standard_uV,
 		);
@@ -441,7 +447,7 @@ function compareWithPython() {
 		const p = ref.erp.perm_p_one_sided;
 		add(
 			g,
-			"Permutation p (random shuffles)",
+			t("Permutation p (random shuffles)"),
 			e2.p,
 			p,
 			(4 * Math.sqrt((p * (1 - p)) / 10000 + (p * (1 - p)) / 100000)) / p,
@@ -449,22 +455,22 @@ function compareWithPython() {
 	}
 
 	for (const ch of ["Oz", "Cz"]) {
-		const g = `Experiment 3, ${ch}`;
+		const g = t`Experiment 3, ${ch}`;
 		const e3 = runExp3({ ...DEFAULTS.exp3, channel: ch });
 		const trimmed = runExp3({ ...DEFAULTS.exp3, channel: ch, trim: true });
 		for (const b of Object.keys(BANDS)) {
 			const ref = py.exp3[ch][b];
-			add(g, `${b}: clean rest (µV²)`, e3.bands[b].rest, ref.rest_mean);
+			add(g, t`${b}: clean rest (µV²)`, e3.bands[b].rest, ref.rest_mean);
 			for (const kind of ["math", "check"]) {
 				add(
 					g,
-					`${b}: ${kind} vs rest (%)`,
+					t`${b}: ${kind === "math" ? t("Collatz") : t("check rest")} vs clean rest (%)`,
 					e3.bands[b][kind].change,
 					ref[`${kind}_change_pct`],
 				);
 				add(
 					g,
-					`${b}: ${kind} vs rest, p`,
+					t`${b}: ${kind === "math" ? t("Collatz") : t("check rest")} vs clean rest, p`,
 					e3.bands[b][kind].p,
 					ref[`${kind}_mw_p`],
 				);
@@ -472,7 +478,7 @@ function compareWithPython() {
 			const cutRef = py.exp3.sensitivity_math_without_last_4s[ch][b];
 			add(
 				g,
-				`${b}: math without last 4 s (%)`,
+				t`${b}: math without last 4 s (%)`,
 				trimmed.bands[b].math.change,
 				cutRef.math_trim4s_change_pct,
 			);

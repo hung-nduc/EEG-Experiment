@@ -1,0 +1,9 @@
+state,channel,delta_pct,theta_pct,alpha_pct,beta_pct,largest_band,peak_4_30_Hz,peak_dB
+Eyes open,O1,61.3099,10.3597,12.1675,16.1629,delta,8.0,3.90217
+Eyes closed,O1,3.01912,5.4708,83.8794,7.63065,alpha,10.0,25.0892
+Oddball (eyes open),Cz,63.4525,14.4662,10.3523,11.729,delta,4.0,5.53065
+Clean rest,Cz,17.4423,21.8327,50.2514,10.4736,alpha,10.0,17.6684
+Collatz,Cz,21.0453,16.5773,44.6337,17.7438,alpha,10.0,15.21
+Oddball (eyes open),Oz,63.4648,10.2577,13.2625,13.015,delta,9.5,2.20046
+Clean rest,Oz,4.02216,3.05406,85.9961,6.92767,alpha,10.0,25.4802
+Collatz,Oz,4.70195,4.36493,82.6063,8.32681,alpha,10.0,25.1057

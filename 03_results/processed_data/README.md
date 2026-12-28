@@ -1,6 +1,6 @@
 # Processed data
 
-Produced by `04_source_code/export_processed.py` from the files in `02_raw_data`.
+Produced by `04_source_code/analysis/export_processed.py` from the files in `02_raw_data`.
 Times are seconds from the start of each EDF recording (true time, recording pauses included).
 Units: µV for signals, µV² for band power, µV²/Hz for spectra.
 

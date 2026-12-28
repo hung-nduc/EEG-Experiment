@@ -9,37 +9,49 @@
 | `analysis/edfd.py` | Reads Natus EDF+D files record by record, with the true start time of each 1-s record |
 | `analysis/eeg_analysis.py` | Main analysis of the three experiments: filtering, clock alignment, spectra, ERPs, statistics and result figures |
 | `analysis/noise_analysis.py` | Signal-quality analysis: mains interference, drift, artefact screen, signal-to-noise, speech artefact |
-| `analysis/export_processed.py` | Writes the processed EEG data as CSV files into `03_processed_data` |
+| `analysis/export_processed.py` | Writes the processed EEG data as CSV files into `03_results/processed_data` |
+| `analysis/compare_states.py` | Compares every state, band and channel; writes the tables and charts of `03_results` |
+| `analysis/signal_exercises.py` | Signal processing exercises (report chapter 8): peaks, convolution, features, synchronized averaging, PSD in dB, 50 Hz filters, ICA, wavelets |
 
 **About the Collatz page.** The page actually used in the experiment was not kept; only its event log survives. `collatz_task_RECONSTRUCTED.html` was rebuilt from that log: same segments and durations (instructions 7 s, SYNC beep 4 s, close-eyes prompt 5 s, settle 30 s, rest 20 ± 2 s, alert 4 s, calculation 15 s, answer window 4 s, final rest 20 s, end 4 s), same scoring text and same CSV format, and the same fixed start numbers (313, 171, 243) as defaults, checked by scoring the three recorded answers (it reproduces the original verdicts exactly) and by a short test run. As in the experiment, the start number is read out by a machine voice (the browser's speech synthesis), since the subject's eyes are closed. One detail is an assumption not recorded in the log: the beep frequencies. If the original page is found, it should replace this one.
 
 ## Requirements
 
-Python 3.11 or later with NumPy, SciPy, pandas and Matplotlib. No EEG toolbox is needed.
+Python 3.11 or later with NumPy, SciPy, pandas, Matplotlib, openpyxl, scikit-learn and PyWavelets. No EEG toolbox is needed.
 
 ```powershell
-pip install numpy scipy pandas matplotlib
+uv sync
 ```
 
 ## How to run
 
-From the `final_submission` folder (the scripts find the raw files in `02_raw_data` by themselves):
+From the repository root (the scripts find the raw files in `02_raw_data` by themselves):
 
 ```powershell
-python 04_source_code/analysis/eeg_analysis.py
+uv run python 04_source_code/analysis/eeg_analysis.py
 ```
 
 ```powershell
-python 04_source_code/analysis/noise_analysis.py
+uv run python 04_source_code/analysis/noise_analysis.py
 ```
 
 ```powershell
-python 04_source_code/analysis/export_processed.py
+uv run python 04_source_code/analysis/export_processed.py
 ```
 
-The first two write `results.json`, `noise_results.json`, `exp3_block_bandpower.csv` and the figures (`figures/`) next to the scripts. The third writes the processed data into `03_processed_data`.
+```powershell
+uv run python 04_source_code/analysis/compare_states.py
+```
+
+```powershell
+uv run python 04_source_code/analysis/signal_exercises.py
+```
+
+The first two write `results.json`, `noise_results.json`, `exp3_block_bandpower.csv` and the figures (`figures/`) next to the scripts. The third writes the processed data into `03_results/processed_data`, and the fourth and fifth the tables and charts into `03_results/tables` and `03_results/charts`.
 
 ## Implementation steps
+
+Every function has a docstring with its purpose, inputs and units. `analysis/README.md` is the detailed guide to the code: settings, functions, outputs, reference numbers and examples. Appendix D of the report gives the formulas behind the functions.
 
 ### Step 1. Read the recordings with their true timing (`edfd.py`)
 
@@ -49,20 +61,20 @@ Natus exports **EDF+D** (discontinuous) files: recording was paused and resumed,
 2. Read the data records as 16-bit integers and scale each signal to µV with its gain and offset.
 3. From each record's annotation block, take the first time stamp as that record's true start time, and collect the Natus annotations (Eyes Open, Eyes Closed, Start/Stop Recording).
 
-### Step 2. Select channels and re-reference (`eeg_analysis.Rec`)
+### Step 2. Select channels and re-reference (`LinkedEarRecording` in `eeg_analysis.py`)
 
 1. Keep the connected electrodes: O1 (experiment 1), Cz and Oz (experiments 2 and 3), and A1, A2. All other EEG inputs sit at the amplifier rail (±8711 µV) because they were not connected.
 2. Split the data wherever two consecutive records are not exactly 1 s apart: each piece is a continuous segment.
 3. Re-reference each scalp channel to linked ears, `x − (A1 + A2)/2`. With the patient ground floating, this cancels most of the 0.5–0.7 mV of common-mode mains interference.
 
-### Step 3. Filter each segment separately (`Rec.filtered`)
+### Step 3. Filter each segment separately (`LinkedEarRecording.get_filtered_signal`)
 
 1. Remove the segment median (offsets differ between segments).
 2. 50 Hz IIR notch (Q = 30), applied forward and backward (zero phase).
 3. 4th-order Butterworth band-pass, zero phase: 0.5–45 Hz for spectra, 0.3–20 Hz for ERPs, 1–20 Hz for the alignment scan.
 4. Segments are filtered one by one and separated by a NaN, so no filter runs across a recording pause.
 
-### Step 4. Align the stimulus logs with the EEG (`eeg_analysis.exp2`, `exp3`)
+### Step 4. Align the stimulus logs with the EEG (`analyse_auditory_oddball`, `analyse_collatz`)
 
 No trigger was recorded, so the laptop clock had to be matched to the Natus clock.
 
@@ -73,9 +85,9 @@ No trigger was recorded, so the laptop clock had to be matched to the Natus cloc
 
 ### Step 5. Analyse each experiment
 
-- **Experiment 1 (`exp1`).** Cut the eyes-open and eyes-closed blocks from the Natus markers (1 s after each change), split them into 2-s windows, drop windows over 150 µV peak-to-peak, compute Welch spectra and integrate 8–13 Hz power; compare conditions with a Mann–Whitney test; find the alpha peak and the alpha onset after each eye closure.
-- **Experiment 2 (`exp2`).** Epoch −199 to +797 ms around every tone (0.3–20 Hz), subtract the pre-tone baseline, reject epochs over 100 µV peak-to-peak, average standards and targets, measure N1, P2 and the target-minus-standard difference, and test the 300–500 ms mean with a Welch t-test and a 10 000-shuffle permutation test.
-- **Experiment 3 (`exp3`).** Cut clean-rest, check-rest and math windows (1–2 s after each beep, answers excluded), compute delta, theta, alpha and beta power in 2-s windows, compare each category with clean rest, compute the per-trial alpha change, and repeat the comparison without the last 4 s of each math block (sensitivity check against speech muscle bursts).
+- **Experiment 1 (`analyse_eyes_open_closed`).** Cut the eyes-open and eyes-closed blocks from the Natus markers (1 s after each change), split them into 2-s windows, drop windows over 150 µV peak-to-peak, compute Welch spectra and integrate 8–13 Hz power; compare conditions with a Mann–Whitney test; find the alpha peak and the alpha onset after each eye closure.
+- **Experiment 2 (`analyse_auditory_oddball`).** Epoch −199 to +797 ms around every tone (0.3–20 Hz), subtract the pre-tone baseline, reject epochs over 100 µV peak-to-peak, average standards and targets, measure N1, P2 and the target-minus-standard difference, and test the 300–500 ms mean with a Welch t-test and a 10 000-shuffle permutation test.
+- **Experiment 3 (`analyse_collatz`).** Cut clean-rest, check-rest and math windows (1–2 s after each beep, answers excluded), compute delta, theta, alpha and beta power in 2-s windows, compare each category with clean rest, compute the per-trial alpha change, and repeat the comparison without the last 4 s of each math block (sensitivity check against speech muscle bursts).
 
 ### Step 6. Assess signal quality (`noise_analysis.py`)
 
@@ -87,4 +99,21 @@ No trigger was recorded, so the laptop clock had to be matched to the Natus cloc
 
 ### Step 7. Export the processed data (`export_processed.py`)
 
-Cleaned continuous signals, aligned event tables, epochs and averaged ERPs, spectra and band-power tables, as CSV with the true EDF time in seconds. `03_processed_data/README.md` describes each file.
+Cleaned continuous signals, aligned event tables, epochs and averaged ERPs, spectra and band-power tables, as CSV with the true EDF time in seconds. `03_results/processed_data/README.md` describes each file.
+
+### Step 8. Compare states and channels (`compare_states.py`)
+
+1. Cut every state of the three experiments into 2-s windows with the same filter and rejection limit, at every connected channel and the ear pair A1 − A2.
+2. Compute delta, theta, alpha and beta power for each window; summarise by block and by state.
+3. Compare states at the same channel (ratio, % change, Mann–Whitney test) and Oz with Cz in the same state.
+4. Compare the oddball response to standards and targets in four time windows at Cz and Oz (Welch t-test).
+
+### Step 9. Signal processing exercises (`signal_exercises.py`)
+
+1. Cut 10-s windows, plot them separately and together, smooth them by convolution and mark the peaks.
+2. Detect the SYNC blinks with a band-pass filter, differentiator, squaring and moving-window integrator.
+3. Plot every epoch and the average; compute mean, variance, SD, MS and RMS.
+4. Average target trials in groups of 6, 8, 12 and 24; compute the SNR and the Euclidean distance.
+5. Compute the PSD in dB of each segment and find the dominant rhythm.
+6. Compare four ways of removing the 50 Hz interference.
+7. Try ICA on the four connected channels and wavelet denoising on single trials; compare FFT, STFT and wavelet transform.

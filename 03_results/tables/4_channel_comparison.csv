@@ -1,0 +1,5 @@
+state,delta_Oz_over_Cz,theta_Oz_over_Cz,alpha_Oz_over_Cz,beta_Oz_over_Cz
+Oddball,0.666449,0.548602,0.904707,0.769826
+Clean rest,0.659075,0.412285,3.67733,1.27105
+Collatz,0.523002,0.766937,4.83945,1.45262
+Check rest,0.61469,0.546797,3.9745,1.25238

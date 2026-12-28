@@ -1,0 +1,4 @@
+frequency_Hz,stft_time_s,stft_freq_Hz,wavelet_time_s,wavelet_freq_Hz
+5,0.734375,0.8,0.375,1.25
+10,0.734375,0.8,0.195312,2.5
+20,0.734375,0.8,0.101562,4.9
